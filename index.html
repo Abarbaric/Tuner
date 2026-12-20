@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antik stämapp</title>
+<meta name="claude:search" content="En stämapp för lyra och kithara i antika grekiska stämningar. Välj Ptolemaios lyr- och kitharastämningar, bygg egna av oktavart och tetrakordgenus från Archytas, Aristoxenos, Eratosthenes, Didymos och Ptolemaios, eller Aristides Quintilianus gamla harmoniai. Varje sträng visas med ton, centavvikelse och frekvens, kan spelas som referenston och stämmas mot mikrofonen där webbläsaren tillåter det.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141110);--ink:light-dark(#1d1915,#efe9e1);--mute:light-dark(#6b6158,#a99e93);--line:light-dark(#e3dcd2,#302a26);--card:light-dark(#ffffff,#1d1916);--band:light-dark(#a8432a,#6f2a1a);--bink:#fff5ec;--acc:light-dark(#1d1915,#f0c7a4);--ok:light-dark(#1f7a4a,#5cc98c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--band);color:var(--bink);padding:22px 0 18px}
+.band h1{font-size:clamp(32px,6vw,48px)}
+.band p{margin:6px 0 0;opacity:.9;font-size:15px}
+</style>
+<header class="band"><div class="wrap"><h1>Antik stämapp</h1><p>Ptolemaios lyra och kithara · Archytas · Aristoxenos · Eratosthenes · Didymos · Aristides Quintilianus</p></div></header>
+
+<style>
+#pick{padding-top:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:22px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.chips{display:flex;gap:8px;padding:12px 0 4px}
+.chips .grp{flex:none;align-self:center;font-size:13px;color:var(--mute);padding-left:4px}
+.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.chips button.on{border-color:var(--band);background:var(--band);color:var(--bink)}
+#builder{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));padding:12px 0 4px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=number]{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+</style>
+<section id="pick" class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="pt">Ptolemaios</button>
+    <button role="tab" data-tab="own">Bygg själv</button>
+    <button role="tab" data-tab="aq">Gamla harmoniai</button>
+  </div>
+  <div id="chips" class="chips scroll"></div>
+  <div id="builder" hidden>
+    <label class="f">Oktavart (tonos)<select id="bSp"></select></label>
+    <label class="f">Genus i meson och hyperbolaion<select id="bA"></select></label>
+    <label class="f">Genus i diezeugmenon och hypaton<select id="bB"></select></label>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;gap:28px;padding-top:18px;padding-bottom:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 320px}}
+#tname{font-size:clamp(26px,4.5vw,38px)}
+#tdesc{margin:6px 0 14px;color:var(--mute);max-width:68ch}
+.tuner{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.read{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#rNote{font-family:Cinzel,Georgia,serif;font-size:44px;line-height:1}
+#rDev{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#rHz{color:var(--mute);font-size:14px}
+.meter{position:relative;height:38px;margin:14px 0 6px;border-radius:8px;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ink) calc(50% - 1px),var(--ink) calc(50% + 1px),transparent calc(50% + 1px)),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%);border:1px solid var(--line)}
+.meter .zone{position:absolute;left:46%;width:8%;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+#mk{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;left:50%;border-radius:3px;background:var(--band);transition:left .08s linear;opacity:.25}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
+.btn.main{background:var(--band);border-color:var(--band);color:var(--bink)}
+#msg{font-size:14px;color:var(--mute);margin:10px 0 0}
+#msg:empty{display:none}
+.good #rDev{color:var(--ok)}.good #mk{background:var(--ok)}
+</style>
+<main class="wrap grid">
+<div>
+  <h2 id="tname"></h2>
+  <p id="tdesc"></p>
+  <div class="tuner" id="tuner">
+    <div class="read"><span id="rNote">–</span><span id="rDev"></span><span id="rHz">Spela en sträng eller starta mikrofonen</span></div>
+    <div class="meter"><div class="zone"></div><span id="mk"></span></div>
+    <div class="scale"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50 cent</span></div>
+    <div class="tbtns"><button class="btn main" id="micBtn">Starta mikrofon</button><button class="btn" id="allOff">Tysta alla toner</button><button class="btn" id="copy">Kopiera centlistan</button></div>
+    <p id="msg"></p>
+    <textarea id="copybox" hidden readonly rows="3" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px"></textarea>
+  </div>
+
+<style>
+#strings{list-style:none;margin:18px 0 0;padding:0}
+#strings li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);position:relative}
+.bd{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700}
+.bd.lock{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nm b{font-family:Cinzel,Georgia,serif;font-size:26px;line-height:1}
+.nm .dv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{font-size:13.5px;color:var(--mute)}
+.str{height:var(--w);background:var(--band);border-radius:2px;margin:6px 0 2px;opacity:.75;transform-origin:left}
+li.hit .str{background:var(--ok);opacity:1}
+li.hit.good .dv{color:var(--ok)}
+.acts{display:flex;gap:6px}
+.acts button{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
+.acts button.on{background:var(--band);color:var(--bink);border-color:var(--band)}
+</style>
+  <ol id="strings"></ol>
+  <p class="sub" style="margin-top:8px">Tryck på ▶ för en knäppt referenston, Håll för en ihållande ton att stämma mot. Siffran låser mikrofonen till den strängen.</p>
+</div>
+
+<style>
+aside{display:grid;gap:14px;align-content:start}
+aside h3{font-size:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+</style>
+<aside>
+  <h3>Inställningar</h3>
+  <label class="f">Referens A4 (Hz)<input type="number" id="a4" min="380" max="480" step="0.1" inputmode="decimal"></label>
+  <label class="f">Fast sträng (stäms rakt mot liksvävande ton)<select id="ancS"></select></label>
+  <div class="pair">
+    <label class="f">Ton<select id="ancN"></select></label>
+    <label class="f">Oktav<select id="ancO"></select></label>
+  </div>
+  <div class="pair" id="nbox">
+    <label class="f">Antal strängar<select id="nStr"><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></label>
+    <label class="f">Nio strängar<select id="extra"><option value="over">oktaven + en ton över</option><option value="under">en ton under + oktaven</option></select></label>
+  </div>
+  <label class="f" id="lowbox">Lägsta strängen<select id="low"><option value="own">skalans egen ton (oktav under sträng 8)</option><option value="tone">en helton under sträng 2 (som virtuella lyran)</option></select></label>
+  <label class="f">Ljud<select id="snd"><option value="pluck">Knäpp (som en sträng)</option><option value="tone">Mjuk ton</option></select></label>
+</aside>
+</main>
+
+<style>
+.about{border-top:1px solid var(--line);padding:22px 0 40px}
+.about h3{font-size:20px;margin-bottom:8px}
+.about ul{margin:0;padding-left:20px;max-width:75ch}
+.about li{margin-bottom:6px}
+</style>
+<section class="wrap about">
+  <h3>Hur stämningarna är byggda</h3>
+  <ul>
+    <li>Ptolemaios och Bygg själv utgår från det fullständiga systemet (proslambanomenos till nete hyperbolaion) med två genus: ett för meson och hyperbolaion, ett för diezeugmenon och hypaton. Den disjunktiva tonen är 9:8. Oktavarten väljer vilka åtta toner strängarna får.</li>
+    <li>Med nio strängar är sträng 1 strängen under hypate, sträng 2 hypate, sträng 5 mese och sträng 9 nete. Standard är oktaven plus en ton över, så att iastiaiolia blir E F# G# A B C# D E F# med F# som hypate och B som mese, och dina centvärden från Facebook står kvar. Du kan i stället välja en ton under oktaven (D E … E med A som mese). Strängarna har fasta namn efter platsen; tonens funktion i tonos står inom parentes.</li>
+    <li>Lydia och iastiaiolia: Ptolemaios teori blandar spänt diatoniskt med toniskt, men kitharoderna spelade ditoniskt. Båda varianterna finns.</li>
+    <li>Ptolemaios-stämningarna ger samma toner som motsvarande förval i den virtuella lyran (Hagels Harmogai). Lyrans malaka är stämd som tropoi och sterea som tritai eller hypertropa.</li>
+    <li>Aristoxenos genera räknas i hans tolftedelstoner men skalas så att kvarten blir ren 4:3.</li>
+    <li>Aristides Quintilianus gamla harmoniai (De musica 1.9) räknas med kvartstonsdieser på 50 cent, ditonus 400 och trihemitonion 300. Dorisk spänner en ton mer än oktaven, iastisk och syntonolydisk mindre.</li>
+    <li>Mikrofonen blockeras när sidan visas inne i Claude. Öppna den nedladdade filen i Chrome eller Safari på datorn för att stämma med mikrofon, eller använd centlistan i valfri kromatisk stämapp med samma A4.</li>
+  </ul>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const C=x=>{if(typeof x==='number')return x;const[a,b]=x.split('/');return 1200*Math.log2(a/b)};
+const FOURTH=C('4/3'),TONE=C('9/8');
+const GEN=[
+['pt-enh','Ptolemaios','enharmoniskt',['46/45','24/23','5/4']],
+['pt-mch','Ptolemaios','mjukt kromatiskt',['28/27','15/14','6/5']],
+['pt-sch','Ptolemaios','spänt kromatiskt',['22/21','12/11','7/6']],
+['pt-mdi','Ptolemaios','mjukt diatoniskt',['21/20','10/9','8/7']],
+['pt-ton','Ptolemaios','toniskt diatoniskt',['28/27','8/7','9/8']],
+['pt-dit','Ptolemaios','ditoniskt diatoniskt',['256/243','9/8','9/8']],
+['pt-sdi','Ptolemaios','spänt diatoniskt',['16/15','9/8','10/9']],
+['pt-hom','Ptolemaios','jämnt diatoniskt',['12/11','11/10','10/9']],
+['ar-enh','Archytas','enharmoniskt',['28/27','36/35','5/4']],
+['ar-chr','Archytas','kromatiskt',['28/27','243/224','32/27']],
+['ar-dia','Archytas','diatoniskt',['28/27','8/7','9/8']],
+['er-enh','Eratosthenes','enharmoniskt',['40/39','39/38','19/15']],
+['er-chr','Eratosthenes','kromatiskt',['20/19','19/18','6/5']],
+['er-dia','Eratosthenes','diatoniskt',['256/243','9/8','9/8']],
+['di-enh','Didymos','enharmoniskt',['32/31','31/30','5/4']],
+['di-chr','Didymos','kromatiskt',['16/15','25/24','6/5']],
+['di-dia','Didymos','diatoniskt',['16/15','10/9','9/8']],
+['ax-enh','Aristoxenos','enharmoniskt',[50,50,400]],
+['ax-mch','Aristoxenos','mjukt kromatiskt',[200/3,200/3,1100/3]],
+['ax-hch','Aristoxenos','hemioliskt kromatiskt',[75,75,350]],
+['ax-tch','Aristoxenos','toniskt kromatiskt',[100,100,300]],
+['ax-mdi','Aristoxenos','mjukt diatoniskt',[100,150,250]],
+['ax-sdi','Aristoxenos','spänt diatoniskt',[100,200,200]]
+].map(([id,who,name,iv])=>({id,who,name,iv}));
+const G=Object.fromEntries(GEN.map(g=>[g.id,g]));
+const SP=[['mix','Mixolydisk',1],['lyd','Lydisk',2],['phr','Frygisk',3],['dor','Dorisk',4],['hlyd','Hypolydisk',5],['hphr','Hypofrygisk (iastisk)',6],['hdor','Hypodorisk (aiolisk)',7]];
+const SPM=Object.fromEntries(SP.map(s=>[s[0],s]));
+const NAMES=['proslambanomenos','hypate hypaton','parhypate hypaton','lichanos hypaton','hypate meson','parhypate meson','lichanos meson','mese','paramese','trite diezeugmenon','paranete diezeugmenon','nete diezeugmenon','trite hyperbolaion','paranete hyperbolaion','nete hyperbolaion'];
+const PT=[
+{id:'tritai',grp:'Kithara',name:'Tritai',sp:'hdor',a:'pt-ton',b:'pt-ton',d:'Kithara, hypodorisk tonos. Toniskt diatoniskt i alla tetrakord.'},
+{id:'hyper',grp:'Kithara',name:'Hypertropa',sp:'phr',a:'pt-ton',b:'pt-ton',d:'Kithara, frygisk tonos. Toniskt diatoniskt i alla tetrakord.'},
+{id:'parhyp',grp:'Kithara',name:'Parhypatai',sp:'dor',a:'pt-mdi',b:'pt-ton',d:'Kithara, dorisk tonos. Mjukt diatoniskt i meson, toniskt i diezeugmenon.'},
+{id:'tropoi',grp:'Kithara',name:'Tropoi',sp:'hdor',a:'pt-sch',b:'pt-ton',d:'Kithara, hypodorisk tonos. Spänt kromatiskt i meson, toniskt i diezeugmenon.'},
+{id:'iast',grp:'Kithara',name:'Iastiaiolia',sp:'hphr',a:'pt-ton',b:'pt-dit',d:'Kithara, hypofrygisk tonos. Toniskt i meson, ditoniskt i diezeugmenon, som kitharoderna spelade. Samma som din iastia.'},
+{id:'iastT',grp:'Kithara',name:'Iastia, sjungen variant',sp:'hphr',a:'pt-ton',b:'pt-sdi',d:'Ptolemaios teoretiska form, som Hagel kallar sjungen variant: toniskt i meson, spänt diatoniskt i diezeugmenon.'},
+{id:'lydia',grp:'Kithara',name:'Lydia',sp:'dor',a:'pt-ton',b:'pt-dit',d:'Kithara, dorisk tonos. Toniskt i meson, ditoniskt i diezeugmenon, som kitharoderna spelade.'},
+{id:'lydiaT',grp:'Kithara',name:'Lydia, sjungen variant',sp:'dor',a:'pt-ton',b:'pt-sdi',d:'Ptolemaios teoretiska form, som Hagel kallar sjungen variant: toniskt i meson, spänt diatoniskt i diezeugmenon.'},
+{id:'sterea',grp:'Lyra',name:'Sterea, hypodorisk',sp:'hdor',a:'pt-ton',b:'pt-ton',d:'Lyra. Toniskt diatoniskt genomgående i hypodorisk tonos, samma toner som tritai.'},
+{id:'steph',grp:'Lyra',name:'Sterea, frygisk',sp:'phr',a:'pt-ton',b:'pt-ton',d:'Lyra. Toniskt diatoniskt genomgående i frygisk tonos, samma toner som hypertropa.'},
+{id:'malaka',grp:'Lyra',name:'Malaka',sp:'hdor',a:'pt-sch',b:'pt-ton',d:'Lyra, hypodorisk tonos. Samma toner som kitharans tropoi: spänt kromatiskt i meson, toniskt i diezeugmenon.'}
+];
+const PTM=Object.fromEntries(PT.map(p=>[p.id,p]));
+const AQ=[
+{id:'lyd',name:'Lydisk',u:[1,8,4,1,1,8,1]},
+{id:'dor',name:'Dorisk',u:[4,1,1,8,4,1,1,8]},
+{id:'phr',name:'Frygisk',u:[4,1,1,8,4,1,1,4]},
+{id:'iast',name:'Iastisk',u:[1,1,8,6,4]},
+{id:'mix',name:'Mixolydisk',u:[1,1,4,4,1,1,12]},
+{id:'slyd',name:'Syntonolydisk',u:[1,1,8,6]}
+];
+const AQM=Object.fromEntries(AQ.map(a=>[a.id,a]));
+const THET=['hypate','parhypate','lichanos','mese','paramese','trite','paranete','nete'];
+const PC=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+const DEF={tab:'pt',pt:'iast',aq:'lyd',own:{sp:'hphr',a:'pt-ton',b:'pt-dit'},a4:440,anc:{pt:{s:'m',n:9,o:3},own:{s:'m',n:9,o:3},aq:{s:1,n:4,o:3}},n:9,extra:'over',low:'own',snd:'pluck'};
+let S;
+try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('antikstam3')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+const save=()=>{try{localStorage.setItem('antikstam3',JSON.stringify(S))}catch(e){}};
+
+const ivC=id=>{const c=G[id].iv.map(C),s=c.reduce((x,y)=>x+y,0),k=FOURTH/s;return c.map(x=>x*k)};
+function gps(a,b){const A=ivC(a),B=ivC(b),r=[0,TONE];
+  B.forEach(x=>r.push(r[r.length-1]+x));A.forEach(x=>r.push(r[r.length-1]+x));
+  r.push(r[r.length-1]+TONE);B.forEach(x=>r.push(r[r.length-1]+x));A.forEach(x=>r.push(r[r.length-1]+x));
+  const f=i=>i>14?f(i-7)+1200:i<0?f(i+7)-1200:r[i];return f}
+
+let T={strings:[]},lock=null;
+function tuning(){
+  let title,desc,rel,names,hyp=0,oct4=0;
+  if(S.tab==='aq'){const h=AQM[S.aq]||AQ[0];rel=[0];h.u.forEach(u=>rel.push(rel[rel.length-1]+u*50));names=rel.map(()=>'');
+    title=h.name+' harmonia';desc='Aristides Quintilianus, enharmonisk med kvartstoner. Intervall i dieser: '+h.u.map(u=>({1:'¼',4:'1',6:'1½',8:'2',12:'3'}[u]+(u===1?'':' ton'))).join(' · ')+'.';}
+  else{const p=S.tab==='pt'?(PTM[S.pt]||PT[0]):S.own;const f=gps(p.a,p.b),st=SPM[p.sp][2];
+    let idx=[0,1,2,3,4,5,6,7].map(i=>st+i);if(S.n==7)idx.pop();if(S.n==9){S.extra==='under'?idx.unshift(st-1):idx.push(st+8)}
+    rel=idx.map(i=>f(i)-f(idx[0]));hyp=S.n==9?1:0;oct4=(S.n==9&&S.extra==='under')?4:3;
+    if(S.n==9&&S.extra==='under'&&S.low==='tone'){rel[0]=rel[1]-TONE}
+    names=idx.map((i,k)=>{const t=k<hyp?'under hypate':THET[k-hyp]||'över nete',d=NAMES[i]||NAMES[i-7]||'';return t+(d&&d.split(' ')[0]!==t?' (funktion: '+d+')':'')});
+    if(S.tab==='pt'){title=p.name;desc=p.d}else{title=SPM[p.sp][1]+' oktavart';desc='Meson: '+G[p.a].who+', '+G[p.a].name+'. Diezeugmenon: '+G[p.b].who+', '+G[p.b].name+'.'}}
+  const an=S.anc[S.tab],ai=an.s==='m'?oct4:Math.min(an.s,rel.length)-1;
+  const fa=S.a4*2**((((+an.o+1)*12+ +an.n)-69)/12);
+  const strings=rel.map((c,i)=>{const fr=fa*2**((c-rel[ai])/1200),m=69+12*Math.log2(fr/S.a4),r=Math.round(m);
+    return{f:fr,name:PC[((r%12)+12)%12],oct:Math.floor(r/12)-1,dev:(m-r)*100,gr:names[i],step:i?c-rel[i-1]:null}});
+  T={title,desc,strings,o4:oct4};
+}
+const fmt=d=>{const r=Math.round(d);return r===0?'±0':(r>0?'+':'−')+Math.abs(r)};
+
+function renderPick(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  $('#builder').hidden=S.tab!=='own';$('#nbox').hidden=S.tab==='aq';
+  let h='';
+  if(S.tab==='pt'){let g='';PT.forEach(p=>{if(p.grp!==g){g=p.grp;h+=`<span class="grp">${g}</span>`}h+=`<button data-p="${p.id}" class="${p.id===S.pt?'on':''}">${p.name}</button>`})}
+  if(S.tab==='aq')h=AQ.map(a=>`<button data-q="${a.id}" class="${a.id===S.aq?'on':''}">${a.name}</button>`).join('');
+  $('#chips').innerHTML=h;$('#chips').hidden=!h;
+  $('#extra').disabled=S.n!=9;$('#lowbox').hidden=S.tab==='aq'||S.n!=9||S.extra!=='under';$('#low').value=S.low;
+}
+function renderSettings(){
+  $('#a4').value=S.a4;$('#nStr').value=S.n;$('#extra').value=S.extra;$('#snd').value=S.snd;
+  const an=S.anc[S.tab];
+  $('#ancS').innerHTML=(S.tab==='aq'?'':`<option value="m">Oktavens 4:e ton (sträng ${T.o4+1})</option>`)+T.strings.map((s,i)=>`<option value="${i+1}">Sträng ${i+1}</option>`).join('');
+  $('#ancS').value=an.s==='m'&&S.tab!=='aq'?'m':Math.min(an.s==='m'?1:an.s,T.strings.length);$('#ancN').value=an.n;$('#ancO').value=an.o;
+  $('#bSp').value=S.own.sp;$('#bA').value=S.own.a;$('#bB').value=S.own.b;
+}
+function renderStrings(){
+  $('#tname').textContent=T.title;$('#tdesc').textContent=T.desc;
+  const n=T.strings.length;
+  $('#strings').innerHTML=T.strings.map((s,i)=>`<li data-i="${i}">
+    <button class="bd${lock===i?' lock':''}" data-lock="${i}" aria-label="Lås mikrofonen till sträng ${i+1}">${i+1}</button>
+    <div><div class="nm"><b>${s.name}${s.oct}</b><span class="dv">${fmt(s.dev)}</span></div>
+    <div class="str" style="--w:${(5-3*i/Math.max(1,n-1)).toFixed(1)}px"></div>
+    <div class="sub">${s.gr?s.gr+' · ':''}${s.f.toFixed(2)} Hz${s.step!=null?' · steg '+Math.round(s.step)+' c':''}</div></div>
+    <div class="acts"><button data-play="${i}" aria-label="Spela sträng ${i+1}">▶</button><button data-hold="${i}" class="${drones[i]?'on':''}">Håll</button></div></li>`).join('');
+}
+function update(){stopAll();tuning();renderPick();renderSettings();renderStrings();save()}
+
+/* ljud */
+let ac,master;const drones={};
+function ctx(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function pluck(f){const a=ctx(),t=a.currentTime,soft=S.snd==='tone',H=soft?3:8;
+  for(let k=1;k<=H;k++){if(f*k>14000)break;const o=a.createOscillator(),g=a.createGain(),amp=.22/k**(soft?1.8:1.3),dur=soft?3.2:2.8/(1+.35*(k-1));
+    o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+(soft?.06:.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}}
+function hold(i){const a=ctx(),t=a.currentTime;
+  if(drones[i]){const d=drones[i];d.g.gain.setTargetAtTime(0,t,.06);d.o.forEach(o=>o.stop(t+.5));delete drones[i];return}
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.1);g.connect(master);
+  const o=[1,2,3,4,5].map(k=>{const x=a.createOscillator(),q=a.createGain();x.frequency.value=T.strings[i].f*k;q.gain.value=.1/k**1.3;x.connect(q).connect(g);x.start(t);return x});
+  drones[i]={g,o}}
+function stopAll(){Object.keys(drones).forEach(k=>hold(+k))}
+
+/* mikrofon */
+let stream,an,buf,raf,last=0,hist=[],quiet=0;
+const msg=t=>$('#msg').textContent=t;
+async function mic(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(raf);$('#micBtn').textContent='Starta mikrofon';show(null,true);return}
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const a=ctx(),src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);
+    $('#micBtn').textContent='Stoppa mikrofon';msg('');loop()}
+  catch(e){stream=null;msg('Mikrofonen är blockerad här. Öppna filen i Chrome eller Safari på datorn för att stämma med mikrofon, eller stäm efter gehör mot Håll-tonerna, eller använd centlistan i en kromatisk stämapp med A4 = '+S.a4+' Hz.')}}
+function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1300),maxT=Math.min(N-1,Math.floor(sr/50)),d=new Float32Array(maxT+2);
+  for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
+  let run=0;d[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+  let T0=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.12){while(t<maxT&&d[t+1]<d[t])t++;T0=t;break}}
+  if(T0<1)return 0;const x=d[T0-1],y=d[T0],z=d[T0+1],den=x-2*y+z,p=den?(x-z)/(2*den):0;return sr/(T0+p)}
+function loop(){raf=requestAnimationFrame(loop);const now=performance.now();if(now-last<45)return;last=now;
+  an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+  if(r<.004){if(++quiet>20)show(null);return}
+  const f=yin(buf,ac.sampleRate);if(!f||f<45||f>1400)return;quiet=0;
+  hist.push(f);if(hist.length>5)hist.shift();show([...hist].sort((a,b)=>a-b)[hist.length>>1])}
+function show(f,reset){
+  document.querySelectorAll('#strings li').forEach(l=>l.classList.remove('hit','good'));
+  if(!f){$('#mk').style.opacity=.25;if(reset){$('#rNote').textContent='–';$('#rDev').textContent='';$('#rHz').textContent='Spela en sträng eller starta mikrofonen';$('#tuner').classList.remove('good')}return}
+  let best=null;T.strings.forEach((s,i)=>{if(lock!==null&&lock!==i)return;[-1,0,1].forEach(k=>{const c=1200*Math.log2(f/(s.f*2**k));if(!best||Math.abs(c)<Math.abs(best.c))best={i,k,c}})});
+  if(!best)return;const s=T.strings[best.i],good=Math.abs(best.c)<=2;
+  $('#rNote').textContent=(best.i+1)+' · '+s.name+s.oct;$('#rDev').textContent=fmt(best.c)+' c';
+  $('#rHz').textContent=f.toFixed(2)+' Hz'+(best.k?' (oktav '+(best.k>0?'upp':'ner')+')':'')+' · mål '+s.f.toFixed(2)+' Hz';
+  $('#mk').style.left=(50+Math.max(-50,Math.min(50,best.c)))+'%';$('#mk').style.opacity=1;
+  $('#tuner').classList.toggle('good',good);
+  const li=document.querySelector(`#strings li[data-i="${best.i}"]`);if(li){li.classList.add('hit');li.classList.toggle('good',good)}}
+
+/* kontroller */
+$('#bSp').innerHTML=SP.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+const gopts=(()=>{let h='',w='';GEN.forEach(g=>{if(g.who!==w){if(w)h+='</optgroup>';w=g.who;h+=`<optgroup label="${w}">`}h+=`<option value="${g.id}">${g.name}</option>`});return h+'</optgroup>'})();
+$('#bA').innerHTML=gopts;$('#bB').innerHTML=gopts;
+$('#ancN').innerHTML=PC.map((p,i)=>`<option value="${i}">${p}</option>`).join('');
+$('#ancO').innerHTML=[1,2,3,4,5].map(o=>`<option value="${o}">${o}</option>`).join('');
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab==='own'&&S.tab==='pt'){const p=PTM[S.pt];S.own={sp:p.sp,a:p.a,b:p.b}}
+  S.tab=b.dataset.tab;lock=null;update()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.pt=b.dataset.p;if(b.dataset.q)S.aq=b.dataset.q;lock=null;update()});
+['bSp','bA','bB'].forEach((id,k)=>$('#'+id).addEventListener('change',e=>{S.own[['sp','a','b'][k]]=e.target.value;update()}));
+$('#a4').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=380&&v<=480){S.a4=v;update()}else e.target.value=S.a4});
+$('#ancS').addEventListener('change',e=>{const v=e.target.value;S.anc[S.tab].s=v==='m'?'m':+v;update()});
+$('#ancN').addEventListener('change',e=>{S.anc[S.tab].n=+e.target.value;update()});
+$('#ancO').addEventListener('change',e=>{S.anc[S.tab].o=+e.target.value;update()});
+$('#nStr').addEventListener('change',e=>{S.n=+e.target.value;update()});
+$('#extra').addEventListener('change',e=>{S.extra=e.target.value;update()});
+$('#low').addEventListener('change',e=>{S.low=e.target.value;update()});
+$('#snd').addEventListener('change',e=>{S.snd=e.target.value;save()});
+$('#strings').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play){const i=+b.dataset.play;pluck(T.strings[i].f);const s=T.strings[i];$('#rNote').textContent=(i+1)+' · '+s.name+s.oct;$('#rDev').textContent=fmt(s.dev)+' c mot liksvävande';$('#rHz').textContent=s.f.toFixed(2)+' Hz';$('#tuner').classList.remove('good')}
+  if(b.dataset.hold){const i=+b.dataset.hold;hold(i);b.classList.toggle('on',!!drones[i])}
+  if(b.dataset.lock){const i=+b.dataset.lock;lock=lock===i?null:i;document.querySelectorAll('.bd').forEach(x=>x.classList.toggle('lock',+x.dataset.lock===lock))}});
+$('#micBtn').addEventListener('click',mic);
+$('#allOff').addEventListener('click',()=>{stopAll();document.querySelectorAll('[data-hold]').forEach(b=>b.classList.remove('on'))});
+$('#copy').addEventListener('click',async()=>{const t=T.title+': '+T.strings.map(s=>s.name+fmt(s.dev)).join(' ')+' (A4 = '+S.a4+' Hz)';
+  try{await navigator.clipboard.writeText(t);msg('Kopierat: '+t)}catch(e){const c=$('#copybox');c.hidden=false;c.value=t;c.select();msg('Markera och kopiera texten nedan.')}});
+
+update();
+}
+</script>
+</body>
+</html>
