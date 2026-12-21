@@ -122,7 +122,7 @@ input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
 #tname{font-size:clamp(26px,4.5vw,38px)}
 #tdesc{margin:6px 0 8px;color:var(--mute);max-width:68ch}
 #frame{margin:0 0 14px;font-size:14.5px;max-width:68ch}
-#frame b{font-weight:700}#frame b.ok{color:var(--ok)}#frame b.bad{color:light-dark(#b3261e,#ff8a80)}
+#frame b{font-weight:700}#frame b.ok{color:var(--ok)}#frame b.bad{color:var(--mute);font-weight:500}
 .vase{background:var(--vase);border-radius:22px;padding:4px}
 #lyre{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #lyre .s{stroke:var(--clay);opacity:.9;fill:none;stroke-linecap:round}
@@ -319,8 +319,8 @@ td.n{font-weight:700;font-size:16px}
     <h3>How the tunings are built</h3>
     <ul>
       <li>Every tuning is laid out on nine strings named by position: string 1 hyperypate, 2 hypate, 3 parhypate, 4 lichanos, 5 mese, 6 paramese, 7 trite, 8 paranete and 9 nete. The note's function (dynamis) in the tonos is shown in brackets.</li>
-      <li>A position is accepted only if strings 2–5 and 6–9 are pure fourths (4:3) and strings 5–6 a pure tone (9:8). The fixed notes then always sit on the same strings. The line under the description shows that the frame holds.</li>
-      <li>The position chooses which note of the Greater Perfect System falls on hypate. In Ptolemy's position the octave species of the tonos lies on hypate–nete. Iastiaiolia defaults to one step higher, with mese on hypate. Lydia defaults to one step lower, with lichanos hypaton on hypate, which covers the range of Mesomedes' hymns in the Lydian key. Only positions that keep the frame can be chosen.</li>
+      <li>Every position and every octave species can be chosen, as in Hagel's Harmogai. The line under the description shows whether strings 2–5 and 6–9 are pure fourths (4:3) and strings 5–6 a pure tone (9:8), so that the fixed notes lie on hypate, mese, paramese and nete; the positions and species where they do are marked ✓. Where they do not, the strings keep their names by position (thesis), mese is still string 5, and each note's function (dynamis) in the tonos is shown in brackets in the string list.</li>
+      <li>The position chooses which note of the Greater Perfect System falls on hypate. In Ptolemy's position the octave species of the tonos lies on hypate–nete. Iastiaiolia defaults to one step higher, with mese on hypate. Lydia defaults to one step lower, with lichanos hypaton on hypate, which covers the range of Mesomedes' hymns in the Lydian key.</li>
       <li>Fixed string: by default the mese of the tonos is tuned exactly to equal temperament, at the pitch that keeps the strings closest to the default Iastiaiolia, so the lyre needs as little retuning as possible between tunings. Iastiaiolia itself has A3 exact. Choose a string to tune from another note.</li>
       <li>Ptolemy and Build your own start from the Greater Perfect System (proslambanomenos to nete hyperbolaion) with two genera: one for meson and hyperbolaion, one for diezeugmenon and hypaton. The disjunctive tone is 9:8.</li>
       <li>Lydia and Iastiaiolia: Ptolemy's theory mixes tense diatonic with tonic, but the kitharodes played ditonic. Both versions are included. In the sung variants the frame holds in only one position, with hypate meson on hypate.</li>
@@ -474,8 +474,8 @@ function tuning(tab){
     const an=S.anc.aq,ai=Math.min(an.s==='auto'?1:an.s,rel.length)-1,ma=(+an.o+1)*12+ +an.n;mid=rel.map(c=>ma+(c-rel[ai])/100)}
   else{
     const isPt=tab==='pt';p=isPt?(PTM[S.pt]||PT[0]):S.own;const f=gps(p.a,p.b);
-    if(isPt){st=SPM[p.sp][2];wins=winsOf(f);const want=S.win[p.id]??p.w??st;h=[want,p.w,st].find(k=>k!=null&&winOk(f,k))??wins[0]??st}
-    else{h=SPM[S.own.sp][2];if(!winOk(f,h)){const w=winsOf(f);if(w.length){h=w[0];S.own.sp=SPN[h]}}}
+    if(isPt){st=SPM[p.sp][2];wins=winsOf(f);const want=S.win[p.id]??p.w??st;h=[want,p.w,st].find(k=>k>=1&&k<=7)??st}
+    else{h=SPM[S.own.sp][2];wins=winsOf(f)}
     const idx=[0,1,2,3,4,5,6,7,8].map(k=>h-1+k);
     const rel=idx.map(i=>f(i)-f(idx[0]));
     if(S.low==='tone')rel[0]=rel[1]-TONE;
@@ -510,10 +510,10 @@ function renderPick(){
   let h='';
   if(S.tab==='pt'){let g='';PT.forEach(p=>{if(p.grp!==g){g=p.grp;h+=`<span class="grp">${g}</span>`}h+=`<button data-p="${p.id}" class="${p.id===S.pt?'on':''}">${p.name}</button>`});
     const p=T.p,tags=k=>{const t=[];if(k===T.st)t.push('Ptolemy');if(k===p.w&&p.wtag)t.push(p.wtag);return t.length?' – '+t.join(', '):''};
-    $('#win').innerHTML=T.wins.map(k=>`<option value="${k}">${cap(NAMES[k])} (${SPM[SPN[k]][1].split(' ')[0]})${tags(k)}</option>`).join('');$('#win').value=T.h}
+    $('#win').innerHTML=[1,2,3,4,5,6,7].map(k=>`<option value="${k}">${cap(NAMES[k])} (${SPM[SPN[k]][1].split(' ')[0]})${tags(k)}${T.wins.includes(k)?' ✓':''}</option>`).join('');$('#win').value=T.h}
   if(S.tab==='aq')h=AQ.map(a=>`<button data-q="${a.id}" class="${a.id===S.aq?'on':''}">${a.name}</button>`).join('');
   $('#chips').innerHTML=h;$('#chips').hidden=!h;
-  if(S.tab==='own'){const f=gps(S.own.a,S.own.b);$('#bSp').innerHTML=SP.map(s=>{const ok=winOk(f,s[2]);return `<option value="${s[0]}"${ok?'':' disabled'}>${s[1]}${ok?'':' (breaks the frame)'}</option>`}).join('');
+  if(S.tab==='own'){const f=gps(S.own.a,S.own.b);$('#bSp').innerHTML=SP.map(s=>`<option value="${s[0]}">${s[1]}${winOk(f,s[2])?' ✓':''}</option>`).join('');
     $('#bSp').value=S.own.sp;$('#bA').value=S.own.a;$('#bB').value=S.own.b}
 }
 function renderSettings(){
@@ -526,7 +526,7 @@ function renderSettings(){
 function renderStrings(){
   $('#tname').textContent=T.title;$('#tdesc').textContent=T.desc;
   const fr=T.frame;
-  if(fr){const ok=okFrame(fr);$('#frame').innerHTML=`Fixed notes: strings 2–5 ${Math.round(fr[0])} c · 5–6 ${Math.round(fr[1])} c · 6–9 ${Math.round(fr[2])} c <b class="${ok?'ok':'bad'}">${ok?'✓ fourth, tone, fourth':'✗ the frame does not hold with these genera'}</b>${T.wins&&T.wins.length===1?' Only one position keeps the frame in this tuning.':''}`}
+  if(fr){const ok=okFrame(fr);$('#frame').innerHTML=`Fixed notes: strings 2–5 ${Math.round(fr[0])} c · 5–6 ${Math.round(fr[1])} c · 6–9 ${Math.round(fr[2])} c <b class="${ok?'ok':'bad'}">${ok?'✓ fourth, tone, fourth':'· not fourth, tone, fourth in this position'}</b>${T.wins&&T.wins.length===1?' Only one position keeps it in this tuning.':''}${T.wins&&!T.wins.length?' No position keeps it with these genera.':''}`}
   else $('#frame').textContent=T.tab==='aq'?'The old harmoniai have no fixed frame, so the strings are counted from the lowest note. Mese is still marked red where the scale has it.':'';
   $('#frame').hidden=!$('#frame').textContent;
   $('#lgHy').hidden=!T.strings.some((_,i)=>role(i)==='hy');$('#lgMe').hidden=!T.strings.some((_,i)=>role(i)==='me');
