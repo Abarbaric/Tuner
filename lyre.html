@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ancient lyre</title>
-<meta name="description" content="Play and tune a nine-string lyre in ancient Greek tunings, and play along with surviving ancient Greek music as its notes rise along the strings to the yoke. Ptolemy's lyre and kithara tunings, your own tunings built from octave species and the tetrachord genera of Archytas, Aristoxenus, Eratosthenes, Didymus and Ptolemy, the old harmoniai of Aristides Quintilianus, or a custom tuning. Strum or pluck the strings on a lyre drawn after a red-figure vase painting, see intervals and ratios, and tune a real lyre with the microphone.">
+<meta name="description" content="Play and tune a nine-string lyre in ancient Greek tunings, and play along with surviving ancient Greek music as its notes rise along the strings. Ptolemy's lyre and kithara tunings, your own tunings built from octave species and the tetrachord genera of Archytas, Aristoxenus, Eratosthenes, Didymus and Ptolemy, the old harmoniai of Aristides Quintilianus, or a custom tuning. Strum or pluck the strings on a lyre drawn after a red-figure vase painting, see intervals and ratios, and tune a real lyre with the microphone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -55,9 +55,7 @@ input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
 #winrow{padding:12px 0 4px;max-width:620px}
 #songbox{padding:14px 0 4px;max-width:760px}
 #songbox .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr))}
-#gGo{font-weight:700;align-self:end}
-#gHead{display:flex;gap:8px;align-items:center;font-size:15px}
-#gHead input{width:22px;height:22px;accent-color:var(--band);flex:none}
+#gGo,#gHear{align-self:end}#gGo{font-weight:700}
 #cusbox{padding:14px 0 4px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .cbox{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--card)}
 .cbox h3{font-size:17px}
@@ -81,16 +79,15 @@ input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
   </div>
   <div id="songbox" hidden>
     <div class="cbox">
-      <p class="hint" style="font-size:15.5px;color:inherit">Ancient Greek melodies rise along the strings from below and sound when they reach the yoke. Pluck the string as its note gets there and you win a point.</p>
+      <p class="hint" style="font-size:15.5px;color:inherit">Ancient Greek melodies rise along the strings from below. Pluck the string when its note reaches the yoke: it sounds, and you win a point.</p>
       <label class="f">Piece<select id="gPiece"></select></label>
       <div class="opts">
         <label class="f">Speed<select id="gSp"></select></label>
         <label class="f">On the notes<select id="gLb"><option value="w">words</option><option value="n">string numbers</option><option value="t">note names</option></select></label>
-        <label class="f">Sound at the yoke<select id="gSnd"><option value="1">on</option><option value="0">off</option></select></label>
+        <button class="btn" id="gHear">Listen first</button>
         <button class="btn main" id="gGo">Start</button>
       </div>
       <button class="btn" id="gMic" aria-pressed="false" style="justify-self:start">Play on a real lyre</button>
-      <label id="gHead" hidden><input type="checkbox" id="gPh"><span>I'm wearing headphones: keep the sound at the yoke</span></label>
       <p class="hint" id="gHint" role="status"></p>
     </div>
   </div>
@@ -371,7 +368,7 @@ td.n{font-weight:700;font-size:16px}
       <li>Play it like a real lyre, from below. In the upper half the fingers damp: hold a string to stop it sounding, or tap it quickly to pluck it with the finger, which sounds softer than the plectrum. In the lower half, drag across the strings to strum with the plectrum, or tap one string to pluck it. The faster the stroke, the louder. Strum while holding strings, and only the free ones sound.</li>
       <li>With Select notes on, a tap also marks the string. Damp unselected then keeps all the other strings damped, like a held grip, so a strum sounds only the marked ones. Selected notes shows the intervals between the marked strings.</li>
       <li>On a computer, hold the keys 1–9 to damp strings 1–9, press A S D F G H J K L to pluck them, and press the space bar to damp everything.</li><li>The buttons above the lyre switch between the upright strings with damping and the lyre drawn after a red-figure vase painting, which is tilted and can be zoomed. On the vase lyre, swipe across the strings to strum and tap to pluck. Under View you can choose the side of the lowest string, the lean and the zoom.</li>
-      <li>Play along turns the lyre into a game with surviving ancient Greek music. The strings are tuned for the piece, and its notes rise along them from below; the tail behind a note shows how long it lasts. A note sounds when it reaches the yoke, and plucking the same string at that moment wins a point. Tap or swipe anywhere on the strings, or use the keys 1–9 or A S D F G H J K L; the space bar pauses. With the microphone on, you can play it on a real lyre instead: tune it first with the tuner, which follows the tuning of the piece. The sound at the yoke is then turned off, unless you wear headphones, so that the microphone hears only you.</li>
+      <li>Play along turns the lyre into a game with surviving ancient Greek music. The strings are tuned for the piece, and its notes rise along them from below; the tail behind a note shows how long it lasts. Pluck the string when its note reaches the yoke: it sounds, and you win a point. A note that you do not pluck stays silent. Listen first plays the piece for you. Tap or swipe anywhere on the strings, or use the keys 1–9 or A S D F G H J K L; the space bar pauses. With the microphone on, you can play it on a real lyre instead: tune it first with the tuner, which follows the tuning of the piece.</li>
       <li>The readout above the buttons shows the last two notes played, the interval between them in cents, and the nearest pure ratio within 3 cents.</li>
     </ul>
   </div>
@@ -541,7 +538,7 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 
 /* ---------- state ---------- */
 const KEY='ancientlyre1';
-const DEF={tab:'pt',prev:'pt',pt:'iast',aq:'lyd',own:{sp:'hdor',a:'pt-ton',b:'pt-dit'},win:{},a4:440,anc:{pt:{s:'auto',n:9,o:3},own:{s:'auto',n:9,o:3},aq:{s:1,n:4,o:3}},low:'own',cus:null,cusName:'',br:.55,de:4,po:.18,ro:.3,vo:.8,lt:1,hand:'L',view:'lyra',ori:'l',lean:'v20',zm:1.3,lb:1,mk:1,song:23,gsp:1,glb:'w',gsnd:1,gph:0};
+const DEF={tab:'pt',prev:'pt',pt:'iast',aq:'lyd',own:{sp:'hdor',a:'pt-ton',b:'pt-dit'},win:{},a4:440,anc:{pt:{s:'auto',n:9,o:3},own:{s:'auto',n:9,o:3},aq:{s:1,n:4,o:3}},low:'own',cus:null,cusName:'',br:.55,de:4,po:.18,ro:.3,vo:.8,lt:1,hand:'L',view:'lyra',ori:'l',lean:'v20',zm:1.3,lb:1,mk:1,song:23,gsp:1,glb:'w'};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const n=JSON.parse(localStorage.getItem(KEY)||'null');
   if(n&&typeof n==='object'){Object.assign(S,n);S.anc=Object.assign(JSON.parse(JSON.stringify(DEF.anc)),n.anc||{});S.win=n.win||{}}
@@ -549,7 +546,7 @@ try{const n=JSON.parse(localStorage.getItem(KEY)||'null');
     if(o&&typeof o==='object'){['tab','pt','aq','a4','low'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});if(o.own)S.own=o.own;if(o.win)S.win=o.win;if(o.anc)S.anc=Object.assign(S.anc,o.anc)}}}catch(e){}
 if(!['pt','own','aq','cus','song'].includes(S.tab))S.tab='pt';
 if(!['pt','own','aq','song'].includes(S.prev))S.prev='pt';
-if(!SONGM[S.song])S.song=23;if(!(S.gsp>=.3&&S.gsp<=2))S.gsp=1;S.gph=0;
+if(!SONGM[S.song])S.song=23;if(!(S.gsp>=.3&&S.gsp<=2))S.gsp=1;
 if(!PTM[S.pt])S.pt=DEF.pt;if(!AQM[S.aq])S.aq=DEF.aq;
 if(!S.own||!SPM[S.own.sp]||!G[S.own.a]||!G[S.own.b])S.own=JSON.parse(JSON.stringify(DEF.own));
 if(!(Array.isArray(S.cus)&&S.cus.length>=2&&S.cus.every(x=>typeof x==='number'&&isFinite(x))))S.cus=null;
@@ -638,7 +635,7 @@ function renderPick(){
 }
 function renderSong(){
   let h='',g='';SONGS.forEach(s=>{if(s.grp!==g){if(g)h+='</optgroup>';g=s.grp;h+=`<optgroup label="${g}">`}const b=best[s.id];h+=`<option value="${s.id}">${esc(s.t)} · ${s.n} notes${b?' · best '+b.p:''}</option>`});
-  $('#gPiece').innerHTML=h+'</optgroup>';$('#gPiece').value=song().id;$('#gSp').value=$('#gSp2').value=S.gsp;$('#gLb').value=S.glb;$('#gSnd').value=S.gsnd?1:0;micUI()}
+  $('#gPiece').innerHTML=h+'</optgroup>';$('#gPiece').value=song().id;$('#gSp').value=$('#gSp2').value=S.gsp;$('#gLb').value=S.glb;micUI()}
 function renderSettings(){
   $('#a4').value=S.a4;
   const cus=S.tab==='cus'||S.tab==='song';$('#ancwrap').hidden=cus;$('#cushint').hidden=!cus;$('#cushint').textContent=S.tab==='song'?'The tuning belongs to the piece. Change A4 to move it.':'A custom tuning keeps its own pitches. Change A4 to move it, or edit the strings above.';$('#lowbox').hidden=cus||S.tab==='aq';$('#low').value=S.low;
@@ -694,10 +691,10 @@ let CW=0,CH=0,dpr=1,GE=null,amp=[],damp=[],keyDamp=[],micI=-1,micGood=false;
 function sizeArrays(){const n=n_();amp=new Array(n).fill(0);damp=new Array(n).fill(0);keyDamp=new Array(n).fill(false);vamp=new Array(n).fill(0)}
 const isDamped=i=>damp[i]>0||keyDamp[i]||(muteUnsel&&sel.length>0&&!sel.includes(i));
 function geom(){const n=n_();
-  if(game){/* the stage: labels and yoke at the top, the notes come from the lower edge */
+  if(game){/* the stage: labels at the top, the yoke a third of the way down, the notes come from the lower edge */
     const span=Math.min(CW*.84,(n-1)*80),gap=n>1?span/(n-1):0,left=(CW-span)/2,fs=Math.round(Math.max(13,Math.min(18,gap*.37)));
-    let r=Math.max(11,Math.min(24,gap*.42));const yy=58+fs*2+12+r,ppc=(CH-yy)/VIS;r=Math.max(9,Math.min(r,ppc*.42));
-    return{xs:T.strings.map((_,i)=>left+gap*(S.lt?i:n-1-i)),gap,fs,r,yy,ppc,yh:Math.max(26,r*1.75),eye:r*.56,top:yy,bot:CH,split:yy}}
+    let r=Math.max(11,Math.min(24,gap*.42));const top=58+fs*2+12,yy=Math.max(Math.round(CH/3),top+r+4),ppc=(CH-yy)/VIS;r=Math.max(9,Math.min(r,ppc*.42));
+    return{xs:T.strings.map((_,i)=>left+gap*(S.lt?i:n-1-i)),gap,fs,r,yy,ppc,yh:Math.max(26,r*1.75),eye:r*.56,top,bot:CH,split:yy}}
   const left=CW*.08,right=CW*.92,gap=n>1?(right-left)/(n-1):0,fs=Math.round(Math.max(12,Math.min(16,gap*.34)));
   const top=fs*3.4+10;
   return{xs:T.strings.map((_,i)=>left+gap*(S.lt?i:n-1-i)),gap,fs,top,bot:CH-14,split:top+(CH-14-top)*.5}}
@@ -745,14 +742,13 @@ function draw(now){
 }
 const sl_=i=>sel.includes(i);
 
-/* ---------- play along: the notes of a piece rise along the strings and sound when they reach the yoke ---------- */
+/* ---------- play along: the notes of a piece rise along the strings; pluck the string when its note reaches the yoke ---------- */
 const CHR=.46,VIS=6.2; /* seconds per chronos at 100 %; chronoi between the lower edge and the yoke */
 const SPEEDS=[.5,.6,.75,.9,1,1.15,1.3];
 let game=null,wl=null,best={};
 try{const b=JSON.parse(localStorage.getItem(KEY+'.best')||'{}');if(b&&typeof b==='object')best=b}catch(e){}
 const stg=document.createElement('canvas'),yok=document.createElement('canvas'),spr=new Map();
 const win_=()=>stream?.2:.17; /* seconds before and after the yoke that still count */
-const guideOn=()=>!!S.gsnd&&(!stream||!!S.gph);
 const outLat=()=>Math.min(.35,ac?(ac.outputLatency||ac.baseLatency||0):0);
 const posAt=ts=>game.pos+(ts-game.last)/1000*game.cps;
 function parseSong(q){let t=0,line=0;const notes=[],gaps=[],lines=[0];
@@ -763,16 +759,17 @@ function parseSong(q){let t=0,line=0;const notes=[],gaps=[],lines=[0];
 const wake=async on=>{try{if(on){if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){wl=null}};
 const TOPWIN=(()=>{try{return window.top===window}catch(e){return false}})();
 
-function gOpen(){
+/* demo: the piece plays itself, without points */
+function gOpen(demo){
   if(!ensureAudio())return;
   const g=song(),back=game?game.back:{view:S.view,y:scrollY},again=!!game;
   hideStart();stopAll();dampAll();document.querySelectorAll('[data-hold]').forEach(b=>b.classList.remove('on'));
   selMode=muteUnsel=false;press($('#bSel'),false);press($('#bMute'),false);sel=[];renderCombo();
-  game={g,...parseSong(g.seq),state:'wait',back,cps:S.gsp/CHR,pos:0,last:0,k:0,from:0,pts:0,run:0,off:stream?.11:.02,fx:[],peg:new Array(n_()).fill(-1e9),jump:null,tip:0};
+  game={g,...parseSong(g.seq),state:'wait',back,cps:S.gsp/CHR,pos:0,last:0,k:0,from:0,pts:0,run:0,off:stream?.11:.02,fx:[],peg:new Array(n_()).fill(-1e9),jump:null,tip:0,demo:!!demo};
   if(S.view==='vase')setView('lyra');
   document.documentElement.classList.add('playing');$('#lyrebox').classList.add('play');
   $('#hud').hidden=false;$('#gCard').hidden=true;$('#gTtl').textContent=g.t;
-  $('#gTip').textContent=stream?'Pluck your lyre when the note reaches the yoke':'Pluck the string when its note reaches the yoke';$('#gTip').classList.remove('off');
+  $('#gTip').textContent=stream?'Pluck your lyre when the note reaches the yoke':'Pluck the string when its note reaches the yoke';$('#gTip').classList.toggle('off',game.demo);
   if(document.activeElement)document.activeElement.blur();
   fit();gSeek(0);
   if(!again&&TOPWIN)try{history.pushState({play:1},'','#play')}catch(e){}
@@ -788,9 +785,9 @@ function gClose(pop){
   if(pop!==true&&TOPWIN&&history.state&&history.state.play)history.back();
 }
 function gSeek(t){const g=game;let k=g.notes.findIndex(n=>n.t>=t-.01);if(k<0)k=g.notes.length-1;
-  g.from=g.k=k;g.notes.forEach((n,j)=>{n.done=j<k?3:0;n.rung=n.sch=j<k});g.pts=g.run=0;g.fx=[];g.notes.forEach(n=>{n.v=null});
+  g.from=g.k=k;g.notes.forEach((n,j)=>{n.done=j<k?3:0;n.sch=j<k});g.pts=g.run=0;g.fx=[];
   g.pos=g.notes[k].t-VIS-1.4;g.last=performance.now();gHud()}
-function gHud(){const g=game;$('#gPts').textContent=g.pts;$('#gOf').textContent=`of ${g.notes.length-g.from} points`}
+function gHud(){const g=game;$('#gPts').hidden=g.demo;$('#gPts').textContent=g.pts;$('#gOf').textContent=g.demo?'Listening':`of ${g.notes.length-g.from} points`}
 function gCard(title,sub,main,paused){
   $('#gRes').textContent=title;$('#gSub').textContent=sub;$('#gSub').hidden=!sub;$('#gAgain').textContent=main;
   $('#gPosBox').hidden=!paused;$('#gNext').hidden=paused;$('#gTip').classList.add('off');$('#gCard').hidden=false;$('#gAgain').focus({preventScroll:true})}
@@ -799,7 +796,8 @@ function gPause(){const g=game;if(!g||g.state!=='run')return;g.state='pause';g.j
   const s=$('#gPos'),e=g.notes[g.notes.length-1].t;s.max=e;s.value=Math.max(0,Math.min(e,g.pos));
   $('#gPosL').textContent=`Line ${lineAt(+s.value)+1} of ${g.lines.length}. Drag to play from another place.`;
   gCard('Paused',g.g.t,'Continue',true)}
-function gDone(){const g=game;g.state='done';const n=g.notes.length-g.from,b=best[g.g.id],nw=g.from===0&&g.pts>0&&(!b||g.pts>b.p);
+function gDone(){const g=game;g.state='done';if(g.demo){gCard(g.g.t,'','Play it yourself',false);return}
+  const n=g.notes.length-g.from,b=best[g.g.id],nw=g.from===0&&g.pts>0&&(!b||g.pts>b.p);
   if(nw){best[g.g.id]={p:g.pts,s:S.gsp};try{localStorage.setItem(KEY+'.best',JSON.stringify(best))}catch(e){}}
   const sub=g.from?`From line ${g.notes[g.from].line+1} to the end.`:g.pts===n?'Every note, all the way through.':nw&&b?`A new best. The last one was ${b.p}.`:b?`Your best on this piece is ${Math.max(b.p,g.pts)}.`:'';
   gCard(`${g.pts} of ${n} points`,sub,'Play again',false)}
@@ -808,16 +806,16 @@ function gGoOn(){const g=game;if(!g)return;
   $('#gCard').hidden=true;
   if(g.jump!=null)gSeek(g.jump);else g.pos-=Math.min(2,Math.max(0,g.pos+VIS));
   g.last=performance.now();g.state='run';if(ac&&ac.state!=='running')ac.resume()}
-function gNext(){const k=SONGS.findIndex(s=>s.id===S.song);S.song=SONGS[(k+1)%SONGS.length].id;game.state='wait';update(true);gOpen()}
+function gNext(){const k=SONGS.findIndex(s=>s.id===S.song);S.song=SONGS[(k+1)%SONGS.length].id;const d=game.demo;game.state='wait';update(true);gOpen(d)}
 
-/* the piece's own tone at the yoke, soft, so that your own pluck stands out */
+/* only when listening: the piece's own tone, timed so that it is heard as the note reaches the yoke */
 function guide(n,s){const i=n.i,t=ac.currentTime+Math.max(.004,s-outLat()),B=getBuf(i,'f'),o=voices[i];
   if(o){o.g.gain.setTargetAtTime(0,t,.006);try{o.src.stop(t+.08)}catch(e){}}
-  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=B.b;src.playbackRate.value=B.rate;g.gain.setValueAtTime(.27,t);src.connect(g);g.connect(bus);src.start(t);
-  const v={src,g};n.v=v;n.va=t;voices[i]=v;src.onended=()=>{if(voices[i]===v)voices[i]=null}}
+  const src=ac.createBufferSource(),g=ac.createGain();src.buffer=B.b;src.playbackRate.value=B.rate;g.gain.setValueAtTime(.4,t);src.connect(g);g.connect(bus);src.start(t);
+  const v={src,g};voices[i]=v;src.onended=()=>{if(voices[i]===v)voices[i]=null}}
 
 /* scoring: the note of string i that is due at the time ts, if any */
-function due(i,ts){const g=game;if(!g||g.state!=='run')return null;const p=posAt(ts),W=win_();let b=null;
+function due(i,ts){const g=game;if(!g||g.demo||g.state!=='run')return null;const p=posAt(ts),W=win_();let b=null;
   for(let j=g.k;j<g.notes.length;j++){const n=g.notes[j],e=(p-n.t)/g.cps-g.off;if(e<-W)break;
     if(n.i===i&&!n.done&&e<=W&&(!b||Math.abs(e)<Math.abs(b.e)))b={n,e}}
   return b}
@@ -826,28 +824,25 @@ function score(b){const g=game;b.n.done=1;g.pts++;g.run++;
   g.off=Math.max(-.06,Math.min(stream?.34:.14,g.off+.2*b.e));
   g.fx.push({i:b.n.i,t:performance.now()});gHud();$('#gTip').classList.add('off');
   if(!reduce&&$('#gPts').animate)$('#gPts').animate([{transform:'scale(1.28)'},{transform:'scale(1)'}],220)}
-function gPluck(i,ts,vel){if(i<0)return;const b=due(i,ts),t=ac.currentTime;$('#gTip').classList.add('off');
-  if(b){score(b);const n=b.n;
-    /* the note is already sounding: it swells into yours instead of being struck twice */
-    if(n.v&&n.va<=t+.03&&t-n.va<.45){n.v.g.gain.setTargetAtTime(.55,Math.max(t,n.va+.001),.012);amp[i]=1;return}}
-  pluck(i,'f',vel);
-  for(let j=game.k;j<game.notes.length&&j<game.k+6;j++){const n=game.notes[j];if(n.i===i&&!n.done&&n.sch&&n.va>t)n.sch=false}}
+function gPluck(i,ts,vel){if(i<0)return;const b=due(i,ts);$('#gTip').classList.add('off');
+  if(b){score(b);
+    /* the note before gives way, as when the hand damps it */
+    const p=game.notes[game.notes.indexOf(b.n)-1];if(p&&p.i!==i&&voices[p.i]){stopVoice(p.i,.22);amp[p.i]*=.6}}
+  pluck(i,'p',vel)}
 /* the string under the finger; a neighbour wins if its note is due and the finger is almost on it */
 function aim(x,ts){const near=GE.xs.map((sx,i)=>[Math.abs(sx-x),i]).sort((a,b)=>a[0]-b[0]);
   if(near[0][0]>Math.max(GE.gap,30))return -1;
   for(const[d,i]of near)if(d<=GE.gap*.8&&due(i,ts))return i;
   return near[0][1]}
 
-function step(now){const g=game,on=guideOn(),W=win_(),lat=outLat();
+function step(now){const g=game,W=win_(),lat=g.demo?outLat():0;
   for(let j=g.k;j<g.notes.length;j++){const n=g.notes[j],s=(n.t-g.pos)/g.cps;if(s>.7)break;
-    if(!n.sch&&s<.14+lat){n.sch=true;if(on&&n.done!==1)guide(n,s)}
-    if(!n.rung&&s<=0){n.rung=true;g.peg[n.i]=now;if(on)amp[n.i]=Math.max(amp[n.i],.5);
-      /* the note before gives way, as when the hand damps it */
-      const p=g.notes[j-1];if(p&&p.i!==n.i&&voices[p.i]){stopVoice(p.i,.28);amp[p.i]*=.6}}
-    if(!n.done&&-s>g.off+W+.02){n.done=2;g.run=0}}
-  while(g.k<g.notes.length&&g.notes[g.k].done&&g.notes[g.k].rung)g.k++;
+    if(g.demo){if(!n.sch&&s<.14+lat){n.sch=true;guide(n,s)}
+      if(!n.done&&s<=0){n.done=1;g.peg[n.i]=now;amp[n.i]=Math.max(amp[n.i],.8);const p=g.notes[j-1];if(p&&p.i!==n.i&&voices[p.i]){stopVoice(p.i,.28);amp[p.i]*=.6}}}
+    else if(!n.done&&-s>g.off+W+.02){n.done=2;g.run=0}}
+  while(g.k<g.notes.length&&g.notes[g.k].done)g.k++;
   if(g.k===g.from&&!g.tip&&g.notes[g.from].t-g.pos<3){g.tip=1;$('#gTip').classList.add('off')}
-  if(stream)hear(now);
+  if(stream&&!g.demo)hear(now);
   if(g.pos>g.end+1.1*g.cps)gDone()}
 
 /* the stage in the colours of a red-figure vase */
@@ -861,8 +856,8 @@ function paintStage(){const G=GE,r=G.r;spr.clear();
   c.fillStyle=b;c.fillRect(0,0,CW,CH);
   c.textAlign='center';c.textBaseline='alphabetic';
   T.strings.forEach((s,i)=>{const rl=role(i),x=G.xs[i];c.fillStyle=rl==='me'?'#ff6a5c':rl==='hy'?'#f5c451':'#e9d7b4';
-    c.font=Math.round(G.fs*.82)+'px '+FONT;c.fillText(String(i+1),x,G.yy-r-11-G.fs*1.12);
-    c.font=(rl?'700 ':'500 ')+G.fs+'px '+FONT;c.fillText(s.name,x,G.yy-r-10)});
+    c.font=Math.round(G.fs*.82)+'px '+FONT;c.fillText(String(i+1),x,58+G.fs*.85);
+    c.font=(rl?'700 ':'500 ')+G.fs+'px '+FONT;c.fillText(s.name,x,58+G.fs*1.97)});
   /* the yoke: a clay bar in black outline with an eye for every string */
   const H=G.yh+40;yok.width=cv.width;yok.height=Math.round(H*dpr);c=yok.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   const xs=[...G.xs].sort((a,b)=>a-b),y=H/2,h=G.yh,q=h*.62;let x0=xs[0]-G.gap*.72,x1=xs[xs.length-1]+G.gap*.72;
@@ -891,19 +886,21 @@ function stage(now,dt){const g=game,G=GE,c=g2,n=n_(),r=G.r;
   const Y=t=>G.yy+(t-g.pos)*G.ppc,x0=Math.min(G.xs[0],G.xs[n-1])-G.gap*.5,x1=Math.max(G.xs[0],G.xs[n-1])+G.gap*.5;
   /* a thin line before each line of the text */
   c.strokeStyle='rgba(243,231,209,.16)';c.lineWidth=1;
-  for(const t of g.lines){const y=Y(t-.5);if(t>0&&y>G.yy&&y<CH){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}}
-  for(let i=0;i<n;i++)stringLine(c,G,i,dt,G.yy,CH+30);
+  for(const t of g.lines){const y=Y(t-.5);if(t>0&&y>G.top+8&&y<CH){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}}
+  for(let i=0;i<n;i++)stringLine(c,G,i,dt,G.top,CH+30);
   const oy=G.yy-yok.height/dpr/2;c.setTransform(1,0,0,1,0,0);c.drawImage(yok,0,Math.round(oy*dpr));c.setTransform(dpr,0,0,dpr,0,0);
   for(let i=0;i<n;i++){const a=1-(now-g.peg[i])/260;if(a>0&&a<=1){c.globalAlpha=a*.75;c.fillStyle=RC(i)[0];c.beginPath();c.arc(G.xs[i],G.yy,G.eye,0,7);c.fill();c.globalAlpha=1}}
-  c.save();c.beginPath();c.rect(0,G.yy-G.yh/2-1,CW,CH);c.clip();
+  c.save();c.beginPath();c.rect(0,G.top-4,CW,CH);c.clip();
   c.fillStyle='rgba(243,231,209,.5)';
-  for(const q of g.gaps){const y=Y(q.t+q.d/2-.5);if(y>G.yy&&y<CH+20)for(let k=-2;k<=2;k++){c.beginPath();c.arc((x0+x1)/2+k*22,y,3,0,7);c.fill()}}
+  for(const q of g.gaps){const y=Y(q.t+q.d/2-.5);if(y>G.top+8&&y<CH+20)for(let k=-2;k<=2;k++){c.beginPath();c.arc((x0+x1)/2+k*22,y,3,0,7);c.fill()}}
   let last=g.notes.length;
-  for(let j=Math.max(0,g.k-6);j<g.notes.length;j++){const y=Y(g.notes[j].t);if(y>CH+r+4){last=j;break}}
-  for(let j=last-1;j>=Math.max(0,g.k-6);j--){const m=g.notes[j];if(m.done===1||m.done===3)continue;
-    const x=G.xs[m.i],y=Y(m.t),y2=Y(m.t+m.d)-r*1.25;if(y<G.yy-3*r)continue;
-    const dead=m.done===2;c.globalAlpha=dead?.3:1;
-    if(y2>y+r){c.globalAlpha=dead?.2:.62;c.strokeStyle=RC(m.i)[2];c.lineWidth=Math.max(7,r*.5);c.lineCap='round';vline(c,x,y,y2);c.globalAlpha=dead?.3:1}
+  const j0=Math.max(0,g.k-9);
+  for(let j=j0;j<g.notes.length;j++){const y=Y(g.notes[j].t);if(y>CH+r+4){last=j;break}}
+  for(let j=last-1;j>=j0;j--){const m=g.notes[j];if(m.done===1||m.done===3)continue;
+    const x=G.xs[m.i],y=Y(m.t),y2=Y(m.t+m.d)-r*1.25;if(y2<G.top)continue;
+    /* a missed note goes on above the yoke, pale, and fades out */
+    const dead=m.done===2,fade=Math.max(0,Math.min(1,(y-G.top)/50)),al=dead?.38*fade:1;c.globalAlpha=al;
+    if(y2>y+r){c.globalAlpha=dead?al*.5:.62;c.strokeStyle=RC(m.i)[2];c.lineWidth=Math.max(7,r*.5);c.lineCap='round';vline(c,x,y,y2);c.globalAlpha=al}
     const w=S.glb==='t'?T.strings[m.i].name:S.glb==='n'||!g.words?String(m.i+1):m.w,s=sprite(m.i,w);
     c.drawImage(s.e,Math.max(2,Math.min(CW-s.W-2,x-s.W/2)),y-s.H/2,s.W,s.H)}
   c.restore();c.globalAlpha=1;
@@ -1150,7 +1147,7 @@ cv.addEventListener('pointerdown',e=>{
   const[x,y]=pos(e),now=performance.now();
   if(game){/* on the stage a touch plucks at once, wherever on the string it lands */
     if(game.state!=='run')return;
-    const i=aim(x,e.timeStamp);gPluck(i,e.timeStamp,.85);
+    const i=aim(x,e.timeStamp);gPluck(i,e.timeStamp,1);
     ptrs.set(e.pointerId,{zone:'G',x,y,x0:x,y0:y,t0:now,tl:now,moved:0,s:i,ls:now});return}
   const p={zone:y<GE.split?'L':'R',x,y,x0:x,y0:y,t0:now,tl:now,moved:0,s:-1};
   if(p.zone==='L'){p.s=nearest(x);if(p.s>=0)setDamp(p.s,true)}
@@ -1198,7 +1195,7 @@ document.addEventListener('keydown',e=>{
     if(game.state!=='run')return;
     if(k===' '||k==='p'){gPause();e.preventDefault();return}
     let i='123456789'.indexOf(k);if(i<0)i='asdfghjkl'.indexOf(k);
-    if(i>=0&&i<n_()){if(!e.repeat)gPluck(i,e.timeStamp,.85);e.preventDefault()}return}
+    if(i>=0&&i<n_()){if(!e.repeat)gPluck(i,e.timeStamp,1);e.preventDefault()}return}
   if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key===' '&&e.target.closest('button'))return;
   const k=e.key.toLowerCase(),d='123456789'.indexOf(k),l='asdfghjkl'.indexOf(k);
@@ -1261,8 +1258,8 @@ async function mic(){
   }catch(e){st.getTracks().forEach(t=>t.stop());stream=null;msg('The microphone started but could not be read ('+((e&&e.message)||e)+').')}
 }
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume().then(()=>{if(stream&&ac.state==='running')msg('')}).catch(()=>{})},true);
-function micUI(){const on=!!stream;press($('#gMic'),on);$('#gMic').textContent=on?'Microphone on':'Play on a real lyre';$('#gHead').hidden=!on;$('#gPh').checked=!!S.gph;
-  $('#gHint').textContent=on?'Tune your lyre first: the tuner on this page follows the piece. Then press Start and pluck each note as it reaches the yoke.'+(S.gph?'':' The yoke is silent, so that the microphone hears only you.'):$('#msg').textContent}
+function micUI(){const on=!!stream;press($('#gMic'),on);$('#gMic').textContent=on?'Microphone on':'Play on a real lyre';
+  $('#gHint').textContent=on?'Tune your lyre first: the tuner on this page follows the piece. Then press Start and pluck each note as it reaches the yoke.':$('#msg').textContent}
 function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1300),maxT=Math.min(N-1,Math.floor(sr/50)),d=new Float32Array(maxT+2);
   for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
   let run=0;d[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
@@ -1320,9 +1317,7 @@ SPEEDS.forEach(v=>['gSp','gSp2'].forEach(id=>$('#'+id).add(new Option(Math.round
 $('#gPiece').addEventListener('change',e=>{S.song=+e.target.value;update(true)});
 ['gSp','gSp2'].forEach(id=>$('#'+id).addEventListener('change',e=>{S.gsp=+e.target.value;$('#gSp').value=$('#gSp2').value=S.gsp;if(game)game.cps=S.gsp/CHR;save()}));
 $('#gLb').addEventListener('change',e=>{S.glb=e.target.value;save()});
-$('#gSnd').addEventListener('change',e=>{S.gsnd=+e.target.value;save()});
-$('#gPh').addEventListener('change',e=>{S.gph=e.target.checked?1:0;micUI();save()});
-$('#gGo').addEventListener('click',gOpen);$('#gPause').addEventListener('click',gPause);$('#gX').addEventListener('click',gClose);$('#gEnd').addEventListener('click',gClose);
+$('#gGo').addEventListener('click',()=>gOpen(false));$('#gHear').addEventListener('click',()=>gOpen(true));$('#gPause').addEventListener('click',gPause);$('#gX').addEventListener('click',()=>gClose());$('#gEnd').addEventListener('click',()=>gClose());
 $('#gAgain').addEventListener('click',gGoOn);$('#gNext').addEventListener('click',gNext);
 $('#gPos').addEventListener('input',e=>{const v=+e.target.value;game.jump=v;$('#gPosL').textContent=`From line ${lineAt(v)+1} of ${game.lines.length}. The points start again from there.`});
 addEventListener('popstate',()=>gClose(true));
