@@ -92,6 +92,10 @@ input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
         <button class="btn" id="rmLo">− lowest</button><button class="btn" id="rmHi">− highest</button>
       </div>
       <p class="hint">Tapping a string on the lyre also chooses it here.</p>
+      <div class="pair" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+        <label class="f">Hypate on<select id="cHy"></select></label>
+        <label class="f">Mese on<select id="cMe"></select></label>
+      </div>
     </div>
     <div class="cbox">
       <h3>Text, start point and saving</h3>
@@ -323,7 +327,7 @@ td.n{font-weight:700;font-size:16px}
       <li>The lyre tunings: malaka is tuned like tropoi, and sterea like tritai or hypertropa.</li>
       <li>Aristoxenus' genera are counted in his twelfth-tones but scaled so that the fourth is a pure 4:3.</li>
       <li>The old harmoniai of Aristides Quintilianus (De musica 1.9) use quarter-tone dieses of 50 cents, a ditone of 400 and a trihemitone of 300. They have gaps and different spans, so they lack the fixed frame and are shown from the lowest note on string 1. The Dorian spans a tone more than the octave and happens to fit the frame; the Iastian (six notes, a seventh) and Syntonolydian (five notes, a minor sixth) are shorter than an octave, which Monro (1894) took to mean that they are incomplete. Mese is the note a in Monro's letters for Aristides' notation; the Mixolydian leaps from f to b and has none.</li>
-      <li>Custom starts from the last tuning you chose. Each string can be moved in cents, set to a note, or set by a ratio above another string, and strings can be added or removed (3–12). Custom tunings and all settings are kept in this browser.</li>
+      <li>Custom starts from the last tuning you chose and keeps its hypate and mese, also when you add or remove strings. Remove the lowest and the highest string of a nine-string tuning and you have a seven-string lyre with hypate on the top string and mese in the middle. Each string can be moved in cents, set to a note, or set by a ratio above another string, and strings can be added or removed (3–12). Hypate and mese can also be put on other strings. A tuning pasted as text gets hypate on string 2 and mese on string 5 if it has nine strings, and hypate on string 1 and mese on string 4 if it has seven or eight. Custom tunings and all settings are kept in this browser.</li>
       <li>The microphone may be blocked when the page is shown inside another app. Open the page directly in Chrome or Safari to tune with the microphone, or use the text from Copy as text in any chromatic tuner set to the same A4.</li>
     </ul>
   </div>
@@ -383,12 +387,12 @@ const PT=[
 ];
 const PTM=Object.fromEntries(PT.map(p=>[p.id,p]));
 const AQ=[
-{id:'lyd',name:'Lydian',u:[1,8,4,1,1,8,1],me:2,l:'e* f a b b* c e e*'},
-{id:'dor',name:'Dorian',u:[4,1,1,8,4,1,1,8],me:4,l:'d e e* f a b b* c e'},
-{id:'phr',name:'Phrygian',u:[4,1,1,8,4,1,1,4],me:4,l:'d e e* f a b b* c d'},
-{id:'iast',name:'Iastian',u:[1,1,8,6,4],me:3,l:'e e* f a c d'},
-{id:'mix',name:'Mixolydian',u:[1,1,4,4,1,1,12],me:null,l:'b b* c d e e* f b'},
-{id:'slyd',name:'Syntonolydian',u:[1,1,8,6],me:3,l:'e e* f a c'}
+{id:'lyd',name:'Lydian',u:[1,8,4,1,1,8,1],hy:null,me:2,l:'e* f a b b* c e e*'},
+{id:'dor',name:'Dorian',u:[4,1,1,8,4,1,1,8],hy:1,me:4,l:'d e e* f a b b* c e'},
+{id:'phr',name:'Phrygian',u:[4,1,1,8,4,1,1,4],hy:1,me:4,l:'d e e* f a b b* c d'},
+{id:'iast',name:'Iastian',u:[1,1,8,6,4],hy:0,me:3,l:'e e* f a c d'},
+{id:'mix',name:'Mixolydian',u:[1,1,4,4,1,1,12],hy:4,me:null,l:'b b* c d e e* f b'},
+{id:'slyd',name:'Syntonolydian',u:[1,1,8,6],hy:0,me:3,l:'e e* f a c'}
 ];
 const AQM=Object.fromEntries(AQ.map(a=>[a.id,a]));
 const THET=['hyperypate','hypate','parhypate','lichanos','mese','paramese','trite','paranete','nete'];
@@ -432,6 +436,15 @@ if(!['pt','own','aq'].includes(S.prev))S.prev='pt';
 if(!PTM[S.pt])S.pt=DEF.pt;if(!AQM[S.aq])S.aq=DEF.aq;
 if(!S.own||!SPM[S.own.sp]||!G[S.own.a]||!G[S.own.b])S.own=JSON.parse(JSON.stringify(DEF.own));
 if(!(Array.isArray(S.cus)&&S.cus.length>=2&&S.cus.every(x=>typeof x==='number'&&isFinite(x))))S.cus=null;
+/* Custom keeps its own hypate and mese; without them: 9 strings = hypate 2, mese 5; 7 or 8 strings = hypate 1 (the top string), mese 4 */
+function rolesByCount(n){return n===9?[1,4]:n===7||n===8?[0,3]:[-1,-1]}
+function fixRoles(){const n=S.cus?S.cus.length:0;if(!Number.isInteger(S.cusHy)||S.cusHy>=n)S.cusHy=-1;if(!Number.isInteger(S.cusMe)||S.cusMe>=n)S.cusMe=-1}
+function shiftRoles(d){const n=S.cus.length;const f=x=>x<0?-1:(x+d<0||x+d>=n?-1:x+d);S.cusHy=f(S.cusHy);S.cusMe=f(S.cusMe)}
+function cusNames(n){const hy=S.cusHy,me=S.cusMe;return[...Array(n)].map((_,k)=>{
+  if(hy>=0&&me===hy+3){if(k===hy-1)return'hyperypate';if(k>=hy&&k<=me)return THET[1+k-hy];if(n-hy===8&&k>me)return THET[1+k-hy]}
+  return k===hy?'hypate':k===me?'mese':''})}
+if(S.cus&&!(Number.isInteger(S.cusHy)&&Number.isInteger(S.cusMe)))[S.cusHy,S.cusMe]=rolesByCount(S.cus.length);
+fixRoles();
 if(S.tab==='cus'&&!S.cus)S.tab='pt';
 if(!(S.a4>=380&&S.a4<=480))S.a4=440;
 let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY+'.saved')||'[]')}catch(e){}
@@ -454,9 +467,9 @@ function tuning(tab){
   let title,desc,mid,names,frame=null,refLabel='',wins=null,h=null,st=null,p=null;
   if(tab==='cus'){
     const cs=S.cus&&S.cus.length?S.cus:[0,200,400];
-    mid=cs.map(c=>69+c/100);names=cs.map((_,k)=>cs.length===9?THET[k]:'');
+    mid=cs.map(c=>69+c/100);names=cusNames(cs.length);
     title=S.cusName||'Custom tuning';desc='Your own tuning. Edit the strings above, paste a tuning as text, or save it in this browser.';
-  }else if(tab==='aq'){const q=AQM[S.aq]||AQ[0];const rel=[0];q.u.forEach(u=>rel.push(rel[rel.length-1]+u*50));names=rel.map((_,k)=>k===q.me?'mese':'');
+  }else if(tab==='aq'){const q=AQM[S.aq]||AQ[0];const rel=[0];q.u.forEach(u=>rel.push(rel[rel.length-1]+u*50));names=rel.map((_,k)=>k===q.me?'mese':k===q.hy?'hypate':'');
     title=q.name+' harmonia';desc='Aristides Quintilianus, enharmonic with quarter tones. Intervals: '+q.u.map(u=>({1:'diesis',4:'tone',6:'1½ tones',8:'ditone',12:'3 tones'}[u])).join(' · ')+'. Notes in Monro\'s letters: '+q.l+' (* = a diesis higher)'+(q.me==null?'. There is no mese: the scale leaps from f to b.':', with mese on a.');
     const an=S.anc.aq,ai=Math.min(an.s==='auto'?1:an.s,rel.length)-1,ma=(+an.o+1)*12+ +an.n;mid=rel.map(c=>ma+(c-rel[ai])/100)}
   else{
@@ -486,7 +499,8 @@ let T=tuning(S.tab),lock=null,sel=[],selMode=false,muteUnsel=false,editIdx=0,las
 const n_=()=>T.strings.length;
 const eff=i=>T.strings[i].c;
 const freq=i=>T.strings[i].f;
-const role=i=>{if(T.tab==='aq'){const q=AQM[S.aq];return q&&i===q.me?'me':''}if(!(T.frame||(T.tab==='cus'&&n_()>=5)))return'';if(i===4)return'me';if(i===1&&S.mk)return'hy';return''};
+const rolesOf=tab=>{if(tab==='aq'){const q=AQM[S.aq]||AQ[0];return[q.hy??-1,q.me??-1]}if(tab==='cus')return[S.cusHy,S.cusMe];return[1,4]};
+const role=i=>{const[hy,me]=T.tab==='aq'||T.tab==='cus'||T.frame?rolesOf(T.tab):[-1,-1];if(i===me)return'me';if(i===hy&&S.mk)return'hy';return''};
 function toText(dec){return T.strings.map(s=>{const n=noteC(s.c),d=dec?Math.round(n.dev*10)/10:Math.round(n.dev);return n.asc+n.oct+(Math.abs(d)>=(dec?0.05:0.5)?(d>0?'+':'-')+Math.abs(d):'')}).join(' ')}
 
 /* ---------- rendering: picker, settings, string list ---------- */
@@ -532,6 +546,8 @@ function renderCus(){
   $('#edS').innerHTML=T.strings.map((s,i)=>`<option value="${i}">String ${i+1}: ${esc(lbl(s.c))} · ${s.f.toFixed(2)} Hz</option>`).join('');$('#edS').value=editIdx;
   const ref=editIdx?editIdx-1:Math.min(1,n_()-1);
   $('#edRef').innerHTML=T.strings.map((s,j)=>`<option value="${j}"${j===ref?' selected':''}>${j+1}: ${esc(lbl(s.c))}</option>`).join('');
+  const ro=v=>'<option value="-1">no string</option>'+T.strings.map((s,j)=>`<option value="${j}">string ${j+1}: ${esc(s.name+s.oct)}</option>`).join('');
+  $('#cHy').innerHTML=ro();$('#cHy').value=S.cusHy;$('#cMe').innerHTML=ro();$('#cMe').value=S.cusMe;
   $('#svRow').hidden=!saved.length;
   $('#svSel').innerHTML=saved.map((s,i)=>`<option value="${i}">${esc(s.name)} (${s.strings.length} strings)</option>`).join('');
   const k=saved.findIndex(s=>s.name===S.cusName);if(k>=0)$('#svSel').value=k;
@@ -928,7 +944,7 @@ $('#bA').innerHTML=gopts;$('#bB').innerHTML=gopts;
 $('#ancN').innerHTML=PC.map((p,i)=>`<option value="${i}">${PCN[i]}</option>`).join('');
 $('#ancO').innerHTML=[1,2,3,4,5].map(o=>`<option value="${o}">${o}</option>`).join('');
 
-const cusFrom=tab=>{const t=tuning(tab);S.cus=t.strings.map(s=>Math.round(s.c*100)/100);S.cusName=t.title};
+const cusFrom=tab=>{const t=tuning(tab);S.cus=t.strings.map(s=>Math.round(s.c*100)/100);S.cusName=t.title;[S.cusHy,S.cusMe]=rolesOf(tab)};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.tab===S.tab)return;
   if(b.dataset.tab==='own'&&S.tab==='pt'){const p=PTM[S.pt];S.own={sp:SPN[T.h]||p.sp,a:p.a,b:p.b}}
   if(b.dataset.tab==='cus'){S.prev=S.tab;if(!S.cus)cusFrom(S.prev);editIdx=0}
@@ -996,10 +1012,12 @@ function octIdx(fromTop){const s=S.cus,n=s.length;
   if(fromTop){for(let j=n-2;j>=0;j--)if(Math.abs(s[n-1]-s[j]-1200)<60)return j}
   else{for(let j=1;j<n;j++)if(Math.abs(s[j]-s[0]-1200)<60)return j}
   return -1}
-$('#addLo').addEventListener('click',()=>{if(S.cus.length>=12)return;const j=octIdx(false);S.cus.unshift(j>0?S.cus[j-1]-1200:S.cus[0]-200);sel=sel.map(x=>x+1);editIdx=0;edited();update()});
+$('#addLo').addEventListener('click',()=>{if(S.cus.length>=12)return;const j=octIdx(false);S.cus.unshift(j>0?S.cus[j-1]-1200:S.cus[0]-200);sel=sel.map(x=>x+1);shiftRoles(1);editIdx=0;edited();update()});
 $('#addHi').addEventListener('click',()=>{if(S.cus.length>=12)return;const j=octIdx(true),n=S.cus.length;S.cus.push(j>=0&&j+1<n?S.cus[j+1]+1200:S.cus[n-1]+200);editIdx=S.cus.length-1;edited();update()});
-$('#rmLo').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.shift();sel=sel.filter(x=>x>0).map(x=>x-1);editIdx=Math.max(0,editIdx-1);edited();update()});
-$('#rmHi').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.pop();edited();update()});
+$('#rmLo').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.shift();shiftRoles(-1);sel=sel.filter(x=>x>0).map(x=>x-1);editIdx=Math.max(0,editIdx-1);edited();update()});
+$('#rmHi').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.pop();shiftRoles(0);edited();update()});
+$('#cHy').addEventListener('change',e=>{S.cusHy=+e.target.value;if(S.cusHy>=0&&S.cusMe<0&&S.cusHy+3<S.cus.length)S.cusMe=S.cusHy+3;update()});
+$('#cMe').addEventListener('change',e=>{S.cusMe=+e.target.value;update()});
 $('#cFrom').addEventListener('click',()=>{cusFrom(S.prev);editIdx=0;update(true);tmsg('Started again')});
 $('#txCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#txt').value);tmsg('Copied')}catch(e){$('#txt').select();tmsg('Selected – copy it yourself')}});
 $('#txUse').addEventListener('click',()=>{
@@ -1008,12 +1026,12 @@ $('#txUse').addEventListener('click',()=>{
   const toks=v.split(/[\s,;|]+/).filter(Boolean),out=[];let prev=null;
   for(const t of toks){const r=parseTok(t,prev);if(!r){tmsg('Could not read: '+t);return}out.push(Math.round(r.c*100)/100);prev=r.K}
   if(out.length<2||out.length>12){tmsg('Give 2–12 notes');return}
-  S.cus=out;S.cusName=name;editIdx=0;$('#txt').blur();update(true);tmsg('Using the text');
+  S.cus=out;S.cusName=name;[S.cusHy,S.cusMe]=rolesByCount(out.length);editIdx=0;$('#txt').blur();update(true);tmsg('Using the text');
 });
 $('#svGo').addEventListener('click',()=>{const name=$('#svName').value.trim()||S.cusName||('Tuning '+(saved.length+1));
-  const k=saved.findIndex(x=>x.name===name),it={name,strings:S.cus.slice()};if(k>=0)saved[k]=it;else saved.push(it);
+  const k=saved.findIndex(x=>x.name===name),it={name,strings:S.cus.slice(),hy:S.cusHy,me:S.cusMe};if(k>=0)saved[k]=it;else saved.push(it);
   storeSaved();S.cusName=name;$('#svName').value='';update();tmsg('Saved')});
-$('#svLoad').addEventListener('click',()=>{const s=saved[+$('#svSel').value];if(!s)return;S.cus=s.strings.slice();S.cusName=s.name;editIdx=0;update(true);tmsg('Loaded')});
+$('#svLoad').addEventListener('click',()=>{const s=saved[+$('#svSel').value];if(!s)return;S.cus=s.strings.slice();S.cusName=s.name;[S.cusHy,S.cusMe]=Number.isInteger(s.hy)&&Number.isInteger(s.me)?[s.hy,s.me]:rolesByCount(s.strings.length);fixRoles();editIdx=0;update(true);tmsg('Loaded')});
 $('#svDel').addEventListener('click',()=>{const k=+$('#svSel').value;if(!saved[k])return;const nm=saved[k].name;saved.splice(k,1);storeSaved();renderCus();tmsg('Deleted '+nm)});
 
 sizeArrays();
