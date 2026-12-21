@@ -183,7 +183,7 @@ li.hit.good .dv{color:var(--ok)}
     <h2 id="tname"></h2>
     <p id="tdesc"></p>
     <p id="frame"></p>
-    <div class="vsw" role="group" aria-label="Lyre picture"><button class="btn" data-view="lyra">Horizontal, damping</button><button class="btn" data-view="vase">Vase, tilted</button></div>
+    <div class="vsw" role="group" aria-label="Lyre picture"><button class="btn" data-view="lyra">Upright, damping</button><button class="btn" data-view="vase">Vase, tilted</button></div>
     <div class="vase" id="vasebox"><svg id="lyre" viewBox="132 70 600 650" role="img" aria-label="A lyre drawn after a red-figure vase painting; the strings can be played">
       <defs><clipPath id="shc"><ellipse id="shce" cx="262" cy="568" rx="113" ry="118" transform="rotate(-20 262 568)"/></clipPath></defs>
       <g id="all">
@@ -204,7 +204,7 @@ li.hit.good .dv{color:var(--ok)}
       </g>
     </svg></div>
     <div class="lyrebox" id="lyrebox"><canvas id="cv" role="img" aria-label="A lyre with horizontal strings. Hold a string on the left side to damp it; drag across the strings on the right side to strum."></canvas>
-      <div id="start">Tap the lyre to start the sound<small id="startHow">Left side: hold a string to damp it; a quick tap plucks it with the finger. Right side: drag the plectrum across the strings. On a computer, hold 1–9 to damp. On iPhone, turn off silent mode.</small></div></div>
+      <div id="start">Tap the lyre to start the sound<small id="startHow">Upper half: hold a string to damp it; a quick tap plucks it with the finger. Lower half: drag the plectrum across the strings. On a computer, hold 1–9 to damp. On iPhone, turn off silent mode.</small></div></div>
     <p class="legend" id="legend"><span id="lgHy"><span class="dot" style="background:var(--hyp)"></span> hypate &nbsp; </span><span id="lgMe"><span class="dot" style="background:var(--mese)"></span> mese &nbsp; </span><span id="lgSide">· left side: damp, or tap to pluck with a finger · right side: plectrum</span></p>
   </div>
 
@@ -280,9 +280,8 @@ td.n{font-weight:700;font-size:16px}
   <section>
     <h3>View</h3>
     <div id="vsLyra" style="display:grid;gap:12px">
-    <div class="pair">
-      <label class="f">Lowest string<select id="lt"><option value="1">at the top</option><option value="0">at the bottom</option></select></label>
-      <label class="f">Damping hand<select id="hand"><option value="L">on the left</option><option value="R">on the right</option></select></label>
+    <div>
+      <label class="f">Lowest string<select id="lt"><option value="1">on the left</option><option value="0">on the right</option></select></label>
     </div>
     </div>
     <div id="vsVase" style="display:grid;gap:12px">
@@ -306,9 +305,9 @@ td.n{font-weight:700;font-size:16px}
   <div>
     <h3>Playing</h3>
     <ul>
-      <li>Play it like a real lyre. On the left side, by the pegs, the fingers damp: hold a string to stop it sounding, or tap it quickly to pluck it with the finger, which sounds softer than the plectrum. On the right side, over the shell, drag across the strings to strum with the plectrum, or tap one string to pluck it. The faster the stroke, the louder. Strum while holding strings, and only the free ones sound.</li>
+      <li>Play it like a real lyre, from below. In the upper half the fingers damp: hold a string to stop it sounding, or tap it quickly to pluck it with the finger, which sounds softer than the plectrum. In the lower half, drag across the strings to strum with the plectrum, or tap one string to pluck it. The faster the stroke, the louder. Strum while holding strings, and only the free ones sound.</li>
       <li>With Select notes on, a tap also marks the string. Damp unselected then keeps all the other strings damped, like a held grip, so a strum sounds only the marked ones. Selected notes shows the intervals between the marked strings.</li>
-      <li>On a computer, hold the keys 1–9 to damp strings 1–9, press A S D F G H J K L to pluck them, and press the space bar to damp everything.</li><li>The buttons above the lyre switch between the horizontal lyre with damping and the lyre drawn after a red-figure vase painting, which is tilted and can be zoomed. On the vase lyre, swipe across the strings to strum and tap to pluck. Under View you can set the lowest string, the damping hand, the lean and the zoom.</li>
+      <li>On a computer, hold the keys 1–9 to damp strings 1–9, press A S D F G H J K L to pluck them, and press the space bar to damp everything.</li><li>The buttons above the lyre switch between the upright strings with damping and the lyre drawn after a red-figure vase painting, which is tilted and can be zoomed. On the vase lyre, swipe across the strings to strum and tap to pluck. Under View you can choose the side of the lowest string, the lean and the zoom.</li>
       <li>The readout above the buttons shows the last two notes played, the interval between them in cents, and the nearest pure ratio within 3 cents.</li>
     </ul>
   </div>
@@ -550,66 +549,53 @@ function update(hard){
   document.title=T.title+' – Ancient lyre';
 }
 
-/* ---------- lyre (canvas): left hand damps, right hand strums ---------- */
+/* ---------- upright lyre (canvas): strings stand upright; the upper half damps, the lower half strums ---------- */
 const cv=$('#cv'),g2=cv.getContext('2d'),startEl=$('#start');
 let CW=0,CH=0,dpr=1,GE=null,amp=[],damp=[],keyDamp=[],micI=-1,micGood=false;
-function sizeArrays(){const n=n_();amp=new Array(n).fill(0);vamp=new Array(n).fill(0);damp=new Array(n).fill(0);keyDamp=new Array(n).fill(false)}
+function sizeArrays(){const n=n_();amp=new Array(n).fill(0);damp=new Array(n).fill(0);keyDamp=new Array(n).fill(false);vamp=new Array(n).fill(0)}
 const isDamped=i=>damp[i]>0||keyDamp[i]||(muteUnsel&&sel.length>0&&!sel.includes(i));
-const mir=()=>S.hand==='R';
-const px=x=>mir()?CW-x:x;
-function geom(){const n=n_(),top=CH*.055,bot=CH*.945,gap=n>1?(bot-top)/(n-1):0;
-  return{ys:T.strings.map((_,i)=>top+gap*(S.lt?i:n-1-i)),gap,yoke:CW*.045,bridge:CW*.86,tail:CW*.975,split:CW*.46,top,bot}}
+function geom(){const n=n_(),left=CW*.08,right=CW*.92,gap=n>1?(right-left)/(n-1):0,fs=Math.round(Math.max(12,Math.min(16,gap*.34)));
+  const top=fs*3.4+10;
+  return{xs:T.strings.map((_,i)=>left+gap*(S.lt?i:n-1-i)),gap,fs,top,bot:CH-14,split:top+(CH-14-top)*.5}}
 function drawLyre(){if(S.view==='vase')drawVase();else if(CW)GE=geom()}
 const hideStart=()=>startEl.classList.add('off');
 new ResizeObserver(()=>{dpr=window.devicePixelRatio||1;CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);g2.setTransform(dpr,0,0,dpr,0,0);drawLyre()}).observe(cv);
-function nearest(y){if(!GE)return -1;let best=-1,bd=1e9;GE.ys.forEach((sy,i)=>{const d=Math.abs(sy-y);if(d<bd){bd=d;best=i}});return bd<=Math.max(GE.gap,24)?best:-1}
+function nearest(x){if(!GE)return -1;let best=-1,bd=1e9;GE.xs.forEach((sx,i)=>{const d=Math.abs(sx-x);if(d<bd){bd=d;best=i}});return bd<=Math.max(GE.gap,24)?best:-1}
 const T60=i=>Math.max(.5,S.de*Math.min(1.6,(196/freq(i))**.35));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastT=performance.now();
-function line(c,x0,x1,y){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}
+function vline(c,x,y0,y1){c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1);c.stroke()}
 function draw(now){
   requestAnimationFrame(draw);
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(!GE||!CW||S.view!=='lyra')return;
-  const c=g2,n=n_(),G=GE,M=mir();
+  const c=g2,n=n_(),G=GE;
   c.clearRect(0,0,CW,CH);c.fillStyle='#140c08';c.fillRect(0,0,CW,CH);
-  /* the shell under the bridge */
-  const sx=G.split,sw=CW-sx,gx=px(sx+sw*.6);
-  const grd=c.createRadialGradient(gx,CH*.5,10,gx,CH*.5,Math.max(sw,CH)*.7);
-  grd.addColorStop(0,'#6e4322');grd.addColorStop(.55,'#4a2a15');grd.addColorStop(1,'#25150c');
-  c.fillStyle=grd;c.beginPath();
-  const rx=M?CW-(sx+6)-(sw-10):sx+6,ry=G.top-G.gap*.7,rw=sw-10,rh=G.bot-G.top+G.gap*1.4;
-  if(c.roundRect)c.roundRect(rx,ry,rw,rh,Math.min(60,sw*.25));else c.rect(rx,ry,rw,rh);
-  c.fill();c.strokeStyle='rgba(227,165,72,.18)';c.lineWidth=1;c.stroke();
-  /* yoke, bridge and tailpiece */
-  c.fillStyle='#7a4524';c.fillRect(px(G.yoke)-6,G.top-G.gap*.6,12,G.bot-G.top+G.gap*1.2);
-  c.fillStyle='#d8c094';c.fillRect(px(G.bridge)-3,G.top-G.gap*.35,6,G.bot-G.top+G.gap*.7);
-  c.fillStyle='#5a3219';c.fillRect(px(G.tail)-4,G.top-G.gap*.3,8,G.bot-G.top+G.gap*.6);
-  const fs=Math.round(Math.max(13,Math.min(17,G.gap*.3)));
   for(let i=0;i<n;i++){
-    const y=G.ys[i],dm=isDamped(i),r=role(i),x0=px(G.yoke),x1=px(G.bridge);
+    const x=G.xs[i],dm=isDamped(i),r=role(i),y0=G.top,y1=G.bot;
     amp[i]*=Math.exp(-(dm?1/.03:6.9/T60(i))*dt);if(amp[i]<.004)amp[i]=0;
     const th=3-1.5*i/Math.max(1,n-1);
     const col=r==='me'?(dm?'#8a2a22':'#ff2418'):r==='hy'?(dm?'#8a7330':'#f5c451'):(dm?'#8d7b5d':'#eedcb2');
-    if(sel.includes(i)){c.strokeStyle='rgba(255,248,234,.16)';c.lineWidth=G.gap*.55;line(c,x0,x1,y)}
-    if(i===micI){c.strokeStyle=micGood?'rgba(92,201,140,.55)':'rgba(255,248,234,.32)';c.lineWidth=Math.max(8,G.gap*.32);line(c,x0,x1,y)}
-    c.strokeStyle='rgba(238,220,178,.5)';c.lineWidth=th*.8;line(c,px(G.bridge),px(G.tail),y);
-    const A=amp[i]*G.gap*.34*(reduce?.6:(.8+.2*Math.random()));
-    if(A>.4){const mx=px((G.yoke+G.bridge)/2);c.fillStyle=r==='me'?'rgba(255,36,24,.3)':r==='hy'?'rgba(245,196,81,.25)':'rgba(238,220,178,.22)';
-      c.beginPath();c.moveTo(x0,y);c.quadraticCurveTo(mx,y-A*2,x1,y);c.quadraticCurveTo(mx,y+A*2,x0,y);c.fill()}
-    c.strokeStyle=col;c.lineWidth=r?th+1:th;line(c,x0,x1,y);
-    c.fillStyle='#c9a36a';c.beginPath();c.arc(x0,y,4.5,0,Math.PI*2);c.fill();
-    if(S.lb){const s=T.strings[i],sl=sel.includes(i),dv=Math.round(s.dev);
-      c.textAlign=M?'right':'left';c.font=(r||sl?'700 ':'')+fs+'px "Alegreya Sans",system-ui,sans-serif';
-      c.fillStyle=r==='me'?'#ff5a4a':r==='hy'?'#f5c451':sl?'#fff8ea':'rgba(243,231,209,.78)';
-      c.fillText((i+1)+'  '+s.name+s.oct+(dv?' '+fmt(dv):'')+(r==='me'?'  mese':r==='hy'?'  hypate':''),px(G.yoke+12),y-Math.max(6,G.gap*.16))}
-    if(keyDamp[i]||(muteUnsel&&sel.length&&!sel.includes(i))){c.fillStyle='rgba(227,165,72,.55)';c.beginPath();c.arc(px(G.yoke+26),y,Math.min(9,G.gap*.2),0,Math.PI*2);c.fill()}
+    if(sel.includes(i)){c.strokeStyle='rgba(255,248,234,.16)';c.lineWidth=G.gap*.55;vline(c,x,y0,y1)}
+    if(i===micI){c.strokeStyle=micGood?'rgba(92,201,140,.55)':'rgba(255,248,234,.32)';c.lineWidth=Math.max(8,G.gap*.32);vline(c,x,y0,y1)}
+    const A=amp[i]*G.gap*.3*(reduce?.6:(.8+.2*Math.random()));
+    if(A>.4){const my=(y0+y1)/2;c.fillStyle=r==='me'?'rgba(255,36,24,.3)':r==='hy'?'rgba(245,196,81,.25)':'rgba(238,220,178,.22)';
+      c.beginPath();c.moveTo(x,y0);c.quadraticCurveTo(x-A*2,my,x,y1);c.quadraticCurveTo(x+A*2,my,x,y0);c.fill()}
+    c.strokeStyle=col;c.lineWidth=r?th+1:th;c.lineCap='round';vline(c,x,y0,y1);
+    if(S.lb){const s=T.strings[i],sl=sl_(i),dv=Math.round(s.dev),fs=G.fs;
+      c.textAlign='center';c.textBaseline='alphabetic';
+      c.fillStyle=r==='me'?'#ff5a4a':r==='hy'?'#f5c451':sl?'#fff8ea':'rgba(243,231,209,.8)';
+      c.font=Math.round(fs*.8)+'px "Alegreya Sans",system-ui,sans-serif';c.fillText(String(i+1),x,fs*1.0);
+      c.font=(r||sl?'700 ':'')+fs+'px "Alegreya Sans",system-ui,sans-serif';c.fillText(s.name+s.oct,x,fs*2.1);
+      c.font=Math.round(fs*.8)+'px "Alegreya Sans",system-ui,sans-serif';c.fillText(dv?fmt(dv):'',x,fs*3.0)}
+    if(keyDamp[i]||(muteUnsel&&sel.length&&!sel.includes(i))){c.fillStyle='rgba(227,165,72,.55)';c.beginPath();c.arc(x,y0+16,Math.min(9,G.gap*.2),0,Math.PI*2);c.fill()}
   }
   ptrs.forEach(p=>{
-    if(p.zone==='L'){const y=p.s>=0?G.ys[p.s]:p.y;c.fillStyle=p.s>=0?'rgba(227,165,72,.45)':'rgba(243,231,209,.15)';c.beginPath();c.arc(px(Math.min(p.x,G.split-8)),y,15,0,Math.PI*2);c.fill()}
-    else{const x=px(p.x);c.fillStyle='rgba(243,231,209,.85)';c.beginPath();c.moveTo(x,p.y-12);c.lineTo(x+9,p.y+6);c.lineTo(x-9,p.y+6);c.closePath();c.fill()}
+    if(p.zone==='L'){const x=p.s>=0?G.xs[p.s]:p.x;c.fillStyle=p.s>=0?'rgba(227,165,72,.45)':'rgba(243,231,209,.15)';c.beginPath();c.arc(x,Math.min(p.y,G.split-8),15,0,Math.PI*2);c.fill()}
+    else{c.fillStyle='rgba(243,231,209,.85)';c.beginPath();c.moveTo(p.x,p.y-12);c.lineTo(p.x+9,p.y+6);c.lineTo(p.x-9,p.y+6);c.closePath();c.fill()}
   });
 }
+const sl_=i=>sel.includes(i);
 
 /* ---------- vase lyre (SVG, tilted, zoomable) ---------- */
 const gS=$('#strs'),svg=$('#lyre');
@@ -809,12 +795,12 @@ function showRead(){
 
 /* ---------- hands and keys ---------- */
 const ptrs=new Map();
-function pos(e){const r=cv.getBoundingClientRect();let x=e.clientX-r.left;if(mir())x=CW-x;return[x,e.clientY-r.top]}
+function pos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 cv.addEventListener('pointerdown',e=>{
   if(!GE)return;e.preventDefault();ensureAudio();hideStart();try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const[x,y]=pos(e),now=performance.now();
-  const p={zone:x<GE.split?'L':'R',x,y,x0:x,y0:y,t0:now,tl:now,moved:0,s:-1};
-  if(p.zone==='L'){p.s=nearest(y);if(p.s>=0)setDamp(p.s,true)}
+  const p={zone:y<GE.split?'L':'R',x,y,x0:x,y0:y,t0:now,tl:now,moved:0,s:-1};
+  if(p.zone==='L'){p.s=nearest(x);if(p.s>=0)setDamp(p.s,true)}
   ptrs.set(e.pointerId,p);
 });
 cv.addEventListener('pointermove',e=>{
@@ -822,15 +808,15 @@ cv.addEventListener('pointermove',e=>{
   const[x,y]=pos(e),now=performance.now();
   p.moved=Math.max(p.moved,Math.hypot(x-p.x0,y-p.y0));
   if(p.zone==='R'){
-    const crossed=[];GE.ys.forEach((sy,i)=>{if((p.y-sy)*(y-sy)<0)crossed.push(i)});
+    const crossed=[];GE.xs.forEach((sx,i)=>{if((p.x-sx)*(x-sx)<0)crossed.push(i)});
     if(crossed.length){
-      crossed.sort((a,b)=>y>p.y?GE.ys[a]-GE.ys[b]:GE.ys[b]-GE.ys[a]);
-      const speed=Math.abs(y-p.y)/Math.max(4,now-p.tl),vel=Math.min(1,Math.max(.3,.3+speed*.35));
+      crossed.sort((a,b)=>x>p.x?GE.xs[a]-GE.xs[b]:GE.xs[b]-GE.xs[a]);
+      const speed=Math.abs(x-p.x)/Math.max(4,now-p.tl),vel=Math.min(1,Math.max(.3,.3+speed*.35));
       crossed.forEach((i,k)=>pluck(i,'p',vel,k*.007));
     }
   }else{
     /* a held finger stays on its string all the way to the next one */
-    const nn=(p.s>=0&&Math.abs(y-GE.ys[p.s])<GE.gap*.95)?p.s:nearest(y);
+    const nn=(p.s>=0&&Math.abs(x-GE.xs[p.s])<GE.gap*.95)?p.s:nearest(x);
     if(nn!==p.s){if(p.s>=0)setDamp(p.s,false);p.s=nn;if(nn>=0)setDamp(nn,true)}
   }
   p.x=x;p.y=y;p.tl=now;
@@ -840,7 +826,7 @@ function endPtr(e){
   const quick=e.type==='pointerup'&&performance.now()-p.t0<250&&p.moved<10;
   if(p.zone==='L'&&p.s>=0)setDamp(p.s,false);
   if(!quick)return;
-  const s=p.zone==='L'?p.s:nearest(p.y0);if(s<0)return;
+  const s=p.zone==='L'?p.s:nearest(p.x0);if(s<0)return;
   if(selMode)toggleSel(s);
   if(S.tab==='cus'&&editIdx!==s){editIdx=s;renderCus();renderStrings()}
   if(p.zone==='L')pluck(s,'f',.75);else pluck(s,'p',.6);
@@ -974,10 +960,8 @@ SL.forEach(([id,k,o,f])=>{const el=$('#'+id);el.value=S[k];$('#'+o).textContent=
 $('#lb').value=String(S.lb);$('#lb').addEventListener('change',e=>{S.lb=+e.target.value;drawVase();save()});
 $('#mkS').value=String(S.mk);$('#mkS').addEventListener('change',e=>{S.mk=+e.target.value;renderStrings();drawVase();save()});
 $('#lt').value=String(S.lt);$('#lt').addEventListener('change',e=>{S.lt=+e.target.value;drawLyre();save()});
-function handText(){const[a,b]=S.hand==='R'?['right','left']:['left','right'];
-  $('#lgSide').textContent=S.view==='vase'?'· lyre after a red-figure vase painting · swipe to strum, tap to pluck':`· ${a} side: damp, or tap to pluck with a finger · ${b} side: plectrum`;
-  $('#startHow').textContent=`${cap(a)} side: hold a string to damp it; a quick tap plucks it with the finger. ${cap(b)} side: drag the plectrum across the strings. On a computer, hold 1–9 to damp. On iPhone, turn off silent mode.`}
-$('#hand').value=S.hand;$('#hand').addEventListener('change',e=>{S.hand=e.target.value;handText();save()});
+function handText(){
+  $('#lgSide').textContent=S.view==='vase'?'· lyre after a red-figure vase painting · swipe to strum, tap to pluck':'· upper half: damp, or tap to pluck with a finger · lower half: plectrum';}
 $('#zm').value=S.zm;$('#zmO').textContent=nf1.format(+S.zm)+'×';$('#zm').addEventListener('input',e=>{S.zm=+e.target.value;$('#zmO').textContent=nf1.format(S.zm)+'×';drawVase();save()});
 $('#lean').value=S.lean;$('#lean').addEventListener('change',e=>{S.lean=e.target.value;drawVase();save()});
 $('#ori').value=S.ori;$('#ori').addEventListener('change',e=>{S.ori=e.target.value;drawVase();save()});
