@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancient lyre</title>
+<meta name="description" content="Play and tune a nine-string lyre in ancient Greek tunings. Ptolemy's lyre and kithara tunings, your own tunings built from octave species and the tetrachord genera of Archytas, Aristoxenus, Eratosthenes, Didymus and Ptolemy, the old harmoniai of Aristides Quintilianus, or a custom tuning. Strum or pluck the strings on a lyre drawn after a red-figure vase painting, see intervals and ratios, and tune a real lyre with the microphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141110);--ink:light-dark(#1d1915,#efe9e1);--mute:light-dark(#6b6158,#a99e93);--line:light-dark(#e3dcd2,#302a26);--card:light-dark(#ffffff,#1d1916);--band:light-dark(#a8432a,#6f2a1a);--bink:#fff5ec;--acc:light-dark(#1d1915,#f0c7a4);--ok:light-dark(#1f7a4a,#5cc98c);--vase:#140e0b;--clay:#e39a62;--hot:#fff8ea;--hyp:#f5c451;--mese:#ff2418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.hint{font-size:14px;color:var(--mute);margin:0}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+select,input[type=number],input[type=text],input:not([type]),textarea{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+textarea{padding:8px 10px;font-family:ui-monospace,monospace;font-size:15px;min-height:70px}
+input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
+.btn.main{background:var(--band);border-color:var(--band);color:var(--bink)}
+.btn[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--band);color:var(--bink);padding:22px 0 18px}
+.band h1{font-size:clamp(32px,6vw,48px)}
+.band p{margin:6px 0 0;opacity:.9;font-size:15px}
+</style>
+<header class="band"><div class="wrap"><h1>Ancient lyre</h1><p>Play and tune in ancient Greek tunings · Ptolemy · Archytas · Aristoxenus · Eratosthenes · Didymus · Aristides Quintilianus</p></div></header>
+
+<style>
+#pick{padding-top:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:22px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.chips{display:flex;gap:8px;padding:12px 0 4px}
+.chips .grp{flex:none;align-self:center;font-size:13px;color:var(--mute);padding-left:4px}
+.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.chips button.on{border-color:var(--band);background:var(--band);color:var(--bink)}
+#builder{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));padding:12px 0 4px}
+#winrow{padding:12px 0 4px;max-width:620px}
+#cusbox{padding:14px 0 4px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.cbox{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--card)}
+.cbox h3{font-size:17px}
+#edBtns .btn{min-width:54px;padding:0 10px}
+#txMsg{font-size:14px;color:var(--mute);align-self:center}
+</style>
+<section id="pick" class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="pt">Ptolemy</button>
+    <button role="tab" data-tab="own">Build your own</button>
+    <button role="tab" data-tab="aq">Old harmoniai</button>
+    <button role="tab" data-tab="cus">Custom</button>
+  </div>
+  <div id="chips" class="chips scroll"></div>
+  <div id="winrow" hidden><label class="f">Position: the note on hypate (string 2) and the octave species on strings 2–9<select id="win"></select></label></div>
+  <div id="builder" hidden>
+    <label class="f">Octave species on hypate–nete (strings 2–9)<select id="bSp"></select></label>
+    <label class="f">Genus in meson and hyperbolaion<select id="bA"></select></label>
+    <label class="f">Genus in diezeugmenon and hypaton<select id="bB"></select></label>
+  </div>
+  <div id="cusbox" hidden>
+    <div class="cbox">
+      <h3>Edit the strings</h3>
+      <label class="f">String<select id="edS"></select></label>
+      <div class="row" id="edBtns"></div>
+      <div class="row">
+        <label class="f" style="flex:1 1 9em">Set the note (e.g. D4-29, F#3+6)<input id="edNote" autocomplete="off" autocapitalize="characters"></label>
+        <button class="btn" id="edNoteGo">Set</button>
+      </div>
+      <div class="row">
+        <label class="f" style="flex:1 1 6em">Ratio<input id="edRat" placeholder="3/2" autocomplete="off" inputmode="decimal"></label>
+        <label class="f" style="flex:1 1 9em">above string<select id="edRef"></select></label>
+        <button class="btn" id="edRatGo">Set</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="addLo">+ string below</button><button class="btn" id="addHi">+ string above</button>
+        <button class="btn" id="rmLo">− lowest</button><button class="btn" id="rmHi">− highest</button>
+      </div>
+      <p class="hint">Tapping a string on the lyre also chooses it here.</p>
+    </div>
+    <div class="cbox">
+      <h3>Text, start point and saving</h3>
+      <button class="btn" id="cFrom" style="justify-self:start;text-align:start"></button>
+      <label class="f">Tuning as text<textarea id="txt" spellcheck="false" rows="2"></textarea></label>
+      <div class="row"><button class="btn" id="txUse">Use the text</button><button class="btn" id="txCopy">Copy</button><span id="txMsg" role="status"></span></div>
+      <p class="hint">Notes with octave and cents, e.g. E3+2 F#3+6 G#3+10 A3. Without an octave number each note goes just above the one before. B is B natural; write Bb or A# for B flat.</p>
+      <div class="row">
+        <label class="f" style="flex:1 1 10em">Name<input id="svName" autocomplete="off"></label>
+        <button class="btn" id="svGo">Save</button>
+      </div>
+      <div class="row" id="svRow">
+        <label class="f" style="flex:1 1 10em">Saved tunings<select id="svSel"></select></label>
+        <button class="btn" id="svLoad">Load</button><button class="btn" id="svDel">Delete</button>
+      </div>
+      <p class="hint">Saved tunings stay in this browser only.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;gap:22px 28px;padding-top:18px;padding-bottom:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+#tname{font-size:clamp(26px,4.5vw,38px)}
+#tdesc{margin:6px 0 8px;color:var(--mute);max-width:68ch}
+#frame{margin:0 0 14px;font-size:14.5px;max-width:68ch}
+#frame b{font-weight:700}#frame b.ok{color:var(--ok)}#frame b.bad{color:light-dark(#b3261e,#ff8a80)}
+.vase{background:var(--vase);border-radius:22px;padding:4px}
+#lyre{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#lyre .s{stroke:var(--clay);opacity:.9;fill:none;stroke-linecap:round}
+#lyre .s2{stroke:var(--vase);fill:none;stroke-linecap:round}
+#lyre .hy{stroke:var(--hyp);opacity:1}#lyre .s2.hy{stroke:#8a5a00}
+#lyre .me{stroke:var(--mese);opacity:1}#lyre .s2.me{stroke:#a80f08}
+#lyre .on:not(.me){stroke:var(--hot)!important;opacity:1}
+#lyre .s.me.on{stroke:#ff6a5c!important}
+#lyre .s.mic:not(.me),#lyre .s2.mic:not(.me){stroke:#fff8ea!important;opacity:1}
+#lyre .s.mic.good:not(.me),#lyre .s2.mic.good:not(.me){stroke:#5cc98c!important}
+#lyre .halo.mic{opacity:.45}#lyre .halo.mic.good{stroke:#5cc98c}
+#lyre .halo{stroke:var(--hot);opacity:.3;fill:none;stroke-width:14;stroke-linecap:round}
+#lyre text{fill:var(--clay);font-family:"Alegreya Sans",sans-serif;paint-order:stroke;stroke:var(--vase);stroke-width:4px;stroke-linejoin:round}
+#lyre text.sel{fill:var(--hot);font-weight:700}
+#lyre text.hy{fill:var(--hyp);stroke:var(--vase)}#lyre text.me{fill:var(--mese);stroke:var(--vase)}
+.lyrebox{position:relative;height:min(70vh,720px);min-height:380px;border-radius:22px;overflow:hidden;background:#140c08}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(27,17,12,.88);border:1px solid #e3a548;color:#f3e7d1;padding:12px 18px;border-radius:10px;pointer-events:none;font-size:17px;width:min(85%,420px);transition:opacity .4s;text-align:center}
+#start.off{opacity:0}
+#start small{display:block;margin-top:6px;color:#b8a585;font-size:14px;line-height:1.35}
+.vsw{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vsw .btn{border-radius:22px;min-height:40px}
+.legend{margin:8px 2px 0;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:6px;vertical-align:-1px;border:1px solid #140e0b}
+.read{min-height:78px}
+.read .big{font:600 clamp(22px,4.6vw,30px)/1.15 Cinzel,Georgia,serif}
+.read .sub{font-size:16px;margin-top:4px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.acts .btn{border-radius:22px}
+.tuner{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+body.live .tuner{position:sticky;top:0;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+@media(max-width:600px){body.live #copy{display:none}body.live .tuner{padding:12px 14px}body.live .meter{margin:10px 0 4px}}
+.rd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#rNote{font-family:Cinzel,Georgia,serif;font-size:40px;line-height:1}
+#rDev{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#rHz{color:var(--mute);font-size:14px}
+.meter{position:relative;height:38px;margin:14px 0 6px;border-radius:8px;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ink) calc(50% - 1px),var(--ink) calc(50% + 1px),transparent calc(50% + 1px)),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%);border:1px solid var(--line)}
+.meter .zone{position:absolute;left:46%;width:8%;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+#mk{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;left:50%;border-radius:3px;background:var(--band);transition:left .08s linear;opacity:.25}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#msg{font-size:14px;color:var(--mute);margin:10px 0 0}
+#msg:empty{display:none}
+.good #rDev{color:var(--ok)}.good #mk{background:var(--ok)}
+#strings{list-style:none;margin:14px 0 0;padding:0}
+#strings li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#strings li.ed{background:color-mix(in srgb,var(--band) 9%,transparent)}
+.bd{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-weight:700}
+.bd.lock{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nm b{font-family:Cinzel,Georgia,serif;font-size:25px;line-height:1}
+.nm .dv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub2{font-size:13.5px;color:var(--mute)}
+.str{height:var(--w);background:var(--band);border-radius:2px;margin:6px 0 2px;opacity:.75}
+li.hit .str{background:var(--ok);opacity:1}
+li.hit.good .dv{color:var(--ok)}
+.sacts{display:flex;gap:6px}
+.sacts button{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
+.sacts button.on{background:var(--band);color:var(--bink);border-color:var(--band)}
+</style>
+<main class="wrap grid">
+  <div>
+    <h2 id="tname"></h2>
+    <p id="tdesc"></p>
+    <p id="frame"></p>
+    <div class="vsw" role="group" aria-label="Lyre picture"><button class="btn" data-view="lyra">Horizontal, damping</button><button class="btn" data-view="vase">Vase, tilted</button></div>
+    <div class="vase" id="vasebox"><svg id="lyre" viewBox="132 70 600 650" role="img" aria-label="A lyre drawn after a red-figure vase painting; the strings can be played">
+      <defs><clipPath id="shc"><ellipse id="shce" cx="262" cy="568" rx="113" ry="118" transform="rotate(-20 262 568)"/></clipPath></defs>
+      <g id="all">
+      <g class="art">
+      <path d="M437 112L697 359" stroke="var(--vase)" stroke-width="19" stroke-linecap="round"/>
+      <path d="M437 112L697 359" stroke="var(--clay)" stroke-width="14" stroke-linecap="round"/>
+      <path d="M447 125L690 356" stroke="var(--vase)" stroke-width="2.5"/>
+      <path d="M346.3 639.4 L349.6 638.8 L354.0 638.1 L359.1 637.3 L364.9 636.3 L371.0 635.2 L377.5 634.2 L383.9 633.0 L390.2 631.9 L396.2 630.8 L401.6 629.8 L406.5 628.9 L411.3 628.0 L416.0 627.1 L420.5 626.1 L425.0 625.2 L429.4 624.3 L433.9 623.3 L438.3 622.3 L442.7 621.3 L447.1 620.2 L451.6 619.0 L456.2 617.8 L460.7 616.6 L465.2 615.3 L469.7 614.1 L474.1 612.7 L478.5 611.4 L482.8 610.1 L486.9 608.7 L490.9 607.4 L494.8 606.0 L498.6 604.7 L502.3 603.3 L505.9 602.0 L509.4 600.6 L512.8 599.2 L516.2 597.8 L519.5 596.3 L522.8 594.8 L526.0 593.3 L529.3 591.8 L532.4 590.2 L535.5 588.6 L538.5 586.9 L541.5 585.3 L544.4 583.6 L547.2 582.0 L549.9 580.3 L552.6 578.7 L555.2 577.1 L557.7 575.4 L560.2 573.8 L562.6 572.2 L565.0 570.6 L567.3 569.0 L569.6 567.3 L571.8 565.7 L574.0 564.0 L576.2 562.2 L578.4 560.5 L580.5 558.7 L582.6 556.8 L584.6 555.0 L586.5 553.1 L588.4 551.2 L590.3 549.3 L592.1 547.4 L593.9 545.5 L595.7 543.6 L597.4 541.6 L599.2 539.6 L600.9 537.6 L602.6 535.6 L604.3 533.6 L606.0 531.5 L607.6 529.5 L609.2 527.4 L610.8 525.3 L612.4 523.1 L614.0 521.0 L615.6 518.8 L617.3 516.6 L618.9 514.3 L620.6 512.0 L622.3 509.6 L624.0 507.2 L625.6 504.8 L627.3 502.3 L628.9 499.8 L630.5 497.2 L632.0 494.6 L633.6 492.0 L635.1 489.4 L636.5 486.7 L638.0 484.0 L639.4 481.3 L640.8 478.5 L642.2 475.8 L643.5 473.0 L644.8 470.2 L646.2 467.4 L647.4 464.6 L648.7 461.8 L649.9 458.9 L651.1 456.0 L652.3 453.2 L653.5 450.3 L654.6 447.4 L655.8 444.5 L656.9 441.5 L658.0 438.6 L659.2 435.6 L660.3 432.5 L661.4 429.5 L662.5 426.4 L663.6 423.3 L664.7 420.2 L665.8 417.1 L666.8 414.0 L667.8 410.9 L668.8 407.8 L669.7 404.7 L670.6 401.6 L671.5 398.5 L672.3 395.5 L673.2 392.4 L674.0 389.4 L674.8 386.5 L675.7 383.5 L676.5 380.6 L677.4 377.6 L678.3 374.5 L679.2 371.4 L680.0 368.3 L680.9 365.3 L681.8 362.3 L682.6 359.4 L683.5 356.7 L684.3 354.1 L685.0 351.7 L685.7 349.5 L686.4 347.6 L687.0 345.8 L687.6 344.1 L688.1 342.5 L688.7 340.9 L689.3 339.3 L690.2 337.8 L690.6 336.0 L691.2 334.0 L691.8 332.0 L692.5 329.8 L693.3 327.4 L694.1 325.0 L694.9 322.6 L695.7 320.3 L696.4 318.1 L697.0 316.2 L697.5 314.5 L697.8 313.2 L688.2 308.8 L687.4 309.9 L686.5 311.3 L685.4 313.1 L684.2 315.0 L683.0 317.2 L681.7 319.4 L680.4 321.6 L679.1 323.9 L677.9 326.0 L676.8 328.0 L675.8 329.7 L674.8 331.3 L674.3 333.1 L673.6 334.7 L672.9 336.4 L672.1 338.1 L671.4 339.9 L670.6 341.9 L669.8 344.0 L669.0 346.3 L668.1 348.8 L667.2 351.5 L666.3 354.3 L665.3 357.2 L664.3 360.2 L663.4 363.3 L662.4 366.3 L661.4 369.4 L660.4 372.4 L659.5 375.4 L658.6 378.4 L657.6 381.4 L656.7 384.4 L655.8 387.4 L654.9 390.4 L654.0 393.4 L653.1 396.3 L652.1 399.3 L651.2 402.2 L650.2 405.1 L649.2 408.0 L648.1 411.0 L647.0 413.9 L646.0 416.9 L644.8 419.9 L643.7 422.8 L642.6 425.8 L641.4 428.7 L640.3 431.6 L639.1 434.5 L637.9 437.3 L636.8 440.1 L635.6 442.9 L634.4 445.7 L633.3 448.5 L632.1 451.2 L630.9 453.9 L629.7 456.5 L628.4 459.1 L627.2 461.8 L625.9 464.4 L624.6 467.0 L623.2 469.5 L621.9 472.1 L620.5 474.6 L619.2 477.1 L617.8 479.6 L616.4 482.1 L614.9 484.4 L613.5 486.8 L612.1 489.1 L610.6 491.4 L609.1 493.6 L607.5 495.9 L606.0 498.1 L604.4 500.3 L602.8 502.5 L601.2 504.7 L599.6 506.9 L598.0 509.0 L596.4 511.1 L594.9 513.2 L593.3 515.2 L591.8 517.2 L590.3 519.1 L588.8 521.0 L587.3 522.9 L585.7 524.7 L584.2 526.6 L582.6 528.4 L580.9 530.2 L579.3 532.0 L577.6 533.8 L576.0 535.6 L574.3 537.3 L572.7 539.0 L571.0 540.7 L569.2 542.3 L567.5 543.9 L565.6 545.5 L563.8 547.1 L561.9 548.7 L559.9 550.2 L558.0 551.7 L555.9 553.3 L553.9 554.8 L551.7 556.3 L549.5 557.8 L547.2 559.4 L544.8 560.9 L542.4 562.5 L539.9 564.1 L537.3 565.8 L534.7 567.4 L532.0 569.0 L529.3 570.6 L526.5 572.1 L523.7 573.7 L520.9 575.2 L518.0 576.7 L515.0 578.1 L511.9 579.6 L508.8 581.0 L505.7 582.4 L502.5 583.8 L499.2 585.2 L495.8 586.5 L492.3 587.9 L488.8 589.3 L485.1 590.6 L481.2 592.0 L477.3 593.3 L473.2 594.7 L469.0 596.1 L464.7 597.4 L460.3 598.8 L456.0 600.1 L451.6 601.4 L447.2 602.6 L442.9 603.8 L438.6 605.0 L434.3 606.1 L430.1 607.1 L425.8 608.1 L421.5 609.2 L417.1 610.1 L412.6 611.1 L408.1 612.1 L403.3 613.1 L398.4 614.2 L393.2 615.2 L387.3 616.4 L381.1 617.6 L374.7 618.8 L368.3 620.0 L362.2 621.1 L356.4 622.2 L351.3 623.2 L347.0 624.0 L343.7 624.6Z" fill="var(--clay)" stroke="var(--vase)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M200.3 533.2 L200.9 531.4 L201.7 529.0 L202.5 526.2 L203.5 523.0 L204.6 519.5 L205.7 515.9 L206.8 512.1 L207.9 508.4 L208.9 504.7 L209.8 501.2 L210.7 497.7 L211.5 494.1 L212.3 490.4 L213.1 486.7 L213.9 483.1 L214.6 479.4 L215.4 475.8 L216.0 472.4 L216.7 469.1 L217.3 466.0 L217.9 463.1 L218.4 460.3 L218.8 457.8 L219.3 455.4 L219.7 453.0 L220.1 450.7 L220.5 448.4 L220.9 446.0 L221.3 443.6 L221.8 440.9 L222.3 438.1 L222.8 435.2 L223.3 432.3 L223.8 429.3 L224.3 426.3 L224.8 423.2 L225.4 420.2 L225.9 417.2 L226.5 414.2 L227.1 411.2 L227.8 408.2 L228.4 405.2 L229.1 402.1 L229.8 399.1 L230.5 396.1 L231.2 393.1 L232.0 390.2 L232.7 387.4 L233.5 384.6 L234.4 382.0 L235.2 379.4 L236.1 377.0 L237.0 374.7 L237.9 372.4 L238.9 370.1 L239.9 367.8 L241.0 365.5 L242.1 363.0 L243.2 360.5 L244.5 357.8 L245.7 355.0 L247.0 352.1 L248.3 349.1 L249.7 346.1 L251.1 343.1 L252.5 340.1 L254.0 337.1 L255.4 334.2 L256.9 331.4 L258.5 328.6 L260.0 326.0 L261.7 323.3 L263.3 320.8 L265.0 318.2 L266.8 315.6 L268.6 313.1 L270.4 310.5 L272.3 307.9 L274.3 305.2 L276.3 302.5 L278.3 299.8 L280.4 297.0 L282.5 294.2 L284.6 291.4 L286.8 288.6 L288.9 285.9 L291.1 283.2 L293.4 280.5 L295.6 277.9 L297.9 275.4 L300.2 273.0 L302.6 270.6 L305.1 268.3 L307.6 266.0 L310.1 263.7 L312.7 261.4 L315.3 259.1 L318.0 256.9 L320.7 254.6 L323.4 252.3 L326.0 250.1 L328.7 247.9 L331.5 245.8 L334.2 243.6 L337.0 241.5 L339.8 239.3 L342.6 237.2 L345.4 235.1 L348.3 232.9 L351.1 230.8 L354.0 228.7 L356.8 226.6 L359.7 224.5 L362.6 222.4 L365.4 220.3 L368.3 218.2 L371.2 216.2 L374.1 214.2 L377.0 212.2 L379.9 210.2 L382.8 208.3 L385.7 206.4 L388.7 204.5 L391.7 202.6 L394.7 200.8 L397.7 198.9 L400.8 197.0 L403.8 195.2 L406.8 193.3 L409.7 191.5 L412.7 189.6 L415.6 187.8 L418.4 185.9 L421.3 184.1 L424.1 182.3 L426.9 180.5 L429.7 178.7 L432.5 177.0 L435.2 175.2 L437.8 173.5 L440.4 171.9 L443.0 170.2 L445.5 168.6 L448.0 167.1 L450.4 165.5 L452.9 163.9 L455.4 162.4 L457.8 160.8 L460.3 159.2 L462.9 157.6 L465.5 155.9 L468.1 154.2 L470.8 152.5 L473.5 150.7 L476.2 149.0 L478.8 147.2 L481.5 145.5 L484.1 143.8 L486.6 142.1 L489.1 140.4 L491.4 138.9 L493.6 137.3 L495.7 135.7 L497.8 134.1 L499.8 132.5 L501.8 130.8 L503.8 129.2 L505.8 127.5 L507.8 125.8 L509.8 124.0 L511.9 122.1 L514.0 120.0 L516.2 117.9 L518.4 115.7 L520.4 113.6 L522.4 111.6 L524.2 109.7 L525.8 108.0 L527.0 106.6 L528.0 105.4 L520.0 96.6 L518.7 97.5 L517.1 98.7 L515.3 100.2 L513.3 101.8 L511.2 103.5 L509.0 105.3 L506.7 107.2 L504.4 108.9 L502.3 110.6 L500.2 112.0 L498.2 113.4 L496.2 114.7 L494.2 116.0 L492.1 117.3 L490.0 118.5 L487.9 119.8 L485.7 121.1 L483.5 122.5 L481.2 124.0 L478.9 125.6 L476.6 127.2 L474.1 128.8 L471.6 130.5 L469.0 132.2 L466.3 133.9 L463.7 135.6 L461.0 137.4 L458.3 139.1 L455.7 140.8 L453.1 142.4 L450.6 144.1 L448.1 145.7 L445.7 147.2 L443.2 148.8 L440.8 150.4 L438.3 151.9 L435.9 153.5 L433.4 155.1 L430.8 156.8 L428.2 158.5 L425.5 160.2 L422.8 162.0 L420.1 163.7 L417.3 165.5 L414.5 167.3 L411.7 169.2 L408.8 171.0 L406.0 172.8 L403.1 174.7 L400.3 176.5 L397.4 178.4 L394.5 180.2 L391.5 182.1 L388.5 184.0 L385.4 185.9 L382.4 187.8 L379.3 189.7 L376.2 191.7 L373.2 193.7 L370.1 195.8 L367.1 197.9 L364.1 200.0 L361.2 202.1 L358.2 204.2 L355.3 206.3 L352.4 208.5 L349.5 210.7 L346.6 212.8 L343.7 215.0 L340.9 217.2 L338.0 219.4 L335.2 221.5 L332.3 223.7 L329.5 225.9 L326.6 228.2 L323.8 230.4 L321.0 232.7 L318.2 235.0 L315.4 237.3 L312.6 239.7 L309.9 242.0 L307.2 244.4 L304.5 246.7 L301.8 249.1 L299.1 251.6 L296.5 254.1 L293.8 256.6 L291.2 259.2 L288.6 261.8 L286.1 264.6 L283.6 267.4 L281.2 270.2 L278.8 273.1 L276.5 276.1 L274.2 279.0 L272.0 282.0 L269.9 284.9 L267.8 287.8 L265.7 290.6 L263.7 293.5 L261.8 296.2 L259.8 298.9 L257.9 301.7 L256.1 304.4 L254.2 307.1 L252.4 309.9 L250.6 312.7 L248.9 315.5 L247.2 318.4 L245.5 321.4 L243.9 324.4 L242.3 327.6 L240.8 330.8 L239.3 334.0 L237.9 337.1 L236.5 340.3 L235.2 343.4 L233.9 346.4 L232.7 349.4 L231.5 352.2 L230.4 354.9 L229.3 357.4 L228.3 359.9 L227.2 362.4 L226.2 364.9 L225.3 367.4 L224.3 369.9 L223.4 372.5 L222.5 375.2 L221.6 378.0 L220.8 381.0 L220.0 384.0 L219.3 387.0 L218.6 390.1 L217.9 393.3 L217.2 396.4 L216.6 399.5 L216.0 402.7 L215.4 405.7 L214.9 408.8 L214.3 411.9 L213.8 415.0 L213.3 418.1 L212.8 421.3 L212.3 424.4 L211.9 427.4 L211.5 430.5 L211.1 433.4 L210.6 436.3 L210.2 439.1 L209.9 441.8 L209.5 444.3 L209.2 446.7 L208.9 449.0 L208.6 451.3 L208.3 453.7 L207.9 456.0 L207.6 458.5 L207.2 461.2 L206.7 464.0 L206.2 467.1 L205.6 470.4 L205.0 473.9 L204.4 477.4 L203.7 481.1 L203.1 484.7 L202.4 488.4 L201.6 492.0 L200.9 495.5 L200.2 498.8 L199.4 502.3 L198.5 505.8 L197.5 509.5 L196.5 513.2 L195.5 516.9 L194.6 520.3 L193.7 523.5 L192.9 526.4 L192.2 528.8 L191.7 530.8Z" fill="var(--clay)" stroke="var(--vase)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M196.0 532.0 L196.5 530.1 L197.3 527.7 L198.1 524.8 L199.0 521.6 L200.1 518.2 L201.1 514.6 L202.2 510.8 L203.2 507.1 L204.1 503.5 L205.0 500.0 L205.8 496.6 L206.6 493.0 L207.3 489.4 L208.1 485.7 L208.8 482.1 L209.5 478.4 L210.2 474.9 L210.8 471.4 L211.4 468.1 L212.0 465.0 L212.5 462.1 L213.0 459.4 L213.4 456.9 L213.8 454.5 L214.1 452.2 L214.5 449.9 L214.8 447.6 L215.2 445.2 L215.6 442.7 L216.0 440.0 L216.5 437.2 L216.9 434.3 L217.4 431.4 L217.8 428.4 L218.3 425.3 L218.8 422.2 L219.3 419.2 L219.9 416.1 L220.4 413.0 L221.0 410.0 L221.6 407.0 L222.2 403.9 L222.9 400.8 L223.5 397.8 L224.2 394.7 L224.9 391.6 L225.6 388.6 L226.4 385.7 L227.2 382.8 L228.0 380.0 L228.9 377.3 L229.7 374.8 L230.7 372.3 L231.6 369.9 L232.6 367.5 L233.6 365.1 L234.6 362.7 L235.7 360.2 L236.8 357.7 L238.0 355.0 L239.2 352.2 L240.5 349.3 L241.8 346.3 L243.1 343.2 L244.5 340.1 L245.9 337.0 L247.4 333.9 L248.9 330.9 L250.4 327.9 L252.0 325.0 L253.6 322.2 L255.3 319.4 L257.0 316.7 L258.7 314.0 L260.5 311.4 L262.3 308.7 L264.2 306.1 L266.1 303.4 L268.0 300.7 L270.0 298.0 L272.0 295.2 L274.1 292.4 L276.2 289.5 L278.3 286.7 L280.5 283.8 L282.7 281.0 L285.0 278.1 L287.3 275.4 L289.6 272.6 L292.0 270.0 L294.4 267.4 L296.9 264.9 L299.4 262.4 L302.0 260.0 L304.6 257.6 L307.3 255.3 L309.9 252.9 L312.6 250.6 L315.3 248.3 L318.0 246.0 L320.7 243.7 L323.5 241.5 L326.2 239.2 L329.0 237.0 L331.8 234.8 L334.6 232.6 L337.5 230.5 L340.3 228.3 L343.2 226.2 L346.0 224.0 L348.9 221.9 L351.7 219.7 L354.6 217.6 L357.5 215.4 L360.4 213.3 L363.3 211.2 L366.2 209.1 L369.1 207.1 L372.1 205.0 L375.0 203.0 L378.0 201.0 L381.0 199.1 L384.0 197.1 L387.0 195.2 L390.1 193.3 L393.1 191.4 L396.1 189.6 L399.1 187.7 L402.1 185.9 L405.0 184.0 L407.9 182.2 L410.8 180.3 L413.6 178.5 L416.5 176.6 L419.3 174.8 L422.1 173.0 L424.9 171.2 L427.6 169.5 L430.3 167.7 L433.0 166.0 L435.6 164.3 L438.2 162.7 L440.7 161.1 L443.2 159.5 L445.6 157.9 L448.1 156.4 L450.5 154.8 L453.0 153.2 L455.5 151.6 L458.0 150.0 L460.6 148.3 L463.2 146.6 L465.9 144.9 L468.6 143.2 L471.2 141.4 L473.9 139.7 L476.5 138.0 L479.1 136.3 L481.6 134.6 L484.0 133.0 L486.3 131.4 L488.6 129.9 L490.7 128.4 L492.9 127.0 L494.9 125.5 L497.0 124.0 L499.0 122.6 L501.0 121.1 L503.0 119.6 L505.0 118.0 L507.1 116.3 L509.2 114.5 L511.4 112.5 L513.7 110.5 L515.8 108.6 L517.9 106.7 L519.8 104.9 L521.4 103.3 L522.9 102.0 L524.0 101.0" fill="none" stroke="var(--vase)" stroke-width="1.2" opacity=".55"/>
+      <g stroke="#a3321a" stroke-width="2.4" stroke-linecap="round"><path d="M352 612L372 646M362 610L381 641M371 611L388 636M347 626L384 624"/></g>
+      <ellipse cx="262" cy="568" rx="113" ry="118" transform="rotate(-20 262 568)" fill="var(--clay)" stroke="var(--vase)" stroke-width="3"/>
+      <ellipse cx="262" cy="568" rx="101" ry="106" transform="rotate(-20 262 568)" fill="none" stroke="var(--vase)" stroke-width="1.2" opacity=".45"/>
+      </g>
+      <g id="strs"></g>
+      <g id="zdots"></g>
+      <g class="art"><path d="M150 610L253 694" stroke="var(--clay)" stroke-width="22" stroke-linecap="round"/><path d="M150 610L253 694" stroke="var(--vase)" stroke-width="17" stroke-linecap="round"/></g>
+      </g>
+    </svg></div>
+    <div class="lyrebox" id="lyrebox"><canvas id="cv" role="img" aria-label="A lyre with horizontal strings. Hold a string on the left side to damp it; drag across the strings on the right side to strum."></canvas>
+      <div id="start">Tap the lyre to start the sound<small id="startHow">Left side: hold a string to damp it; a quick tap plucks it with the finger. Right side: drag the plectrum across the strings. On a computer, hold 1–9 to damp. On iPhone, turn off silent mode.</small></div></div>
+    <p class="legend" id="legend"><span id="lgHy"><span class="dot" style="background:var(--hyp)"></span> hypate &nbsp; </span><span id="lgMe"><span class="dot" style="background:var(--mese)"></span> mese &nbsp; </span><span id="lgSide">· left side: damp, or tap to pluck with a finger · right side: plectrum</span></p>
+  </div>
+
+  <div>
+    <div class="read" aria-live="polite">
+      <div class="big" id="rd1">Play a string</div>
+      <div class="sub" id="rd2">The last two notes appear here, with the interval in cents and the nearest pure ratio.</div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="bSel" aria-pressed="false">Select notes</button>
+      <button class="btn" id="bMute" aria-pressed="false">Damp unselected</button>
+      <button class="btn" id="bChord">Play selected</button>
+      <button class="btn" id="bArp">Arpeggio</button>
+      <button class="btn" id="bClr">Clear selection</button>
+      <button class="btn" id="bUp">Scale up</button>
+      <button class="btn" id="bDn">Scale down</button>
+      <button class="btn" id="bDamp">Damp all</button>
+    </div>
+    <div class="tuner" id="tuner">
+      <div class="rd"><span id="rNote">–</span><span id="rDev"></span><span id="rHz">Start the microphone to tune a real lyre</span></div>
+      <div class="meter"><div class="zone"></div><span id="mk"></span></div>
+      <div class="scale"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50 cents</span></div>
+      <div class="tbtns"><button class="btn main" id="micBtn">Start microphone</button><button class="btn" id="allOff">Silence all</button><button class="btn" id="copy">Copy as text</button></div>
+      <p id="msg"></p>
+      <textarea id="copybox" hidden readonly rows="3" style="margin-top:10px"></textarea>
+    </div>
+    <ol id="strings"></ol>
+    <p class="sub2" style="margin-top:8px">▶ plays a plucked tone and Hold a sustained tone to tune against. The number locks the microphone to that string.</p>
+  </div>
+</main>
+
+<style>
+.sets{border-top:1px solid var(--line);padding-top:22px;padding-bottom:10px;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.sets section{display:grid;gap:12px;align-content:start}
+.sets h3{font-size:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sl label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.sl label b{font-weight:500;color:var(--ink)}
+.sl{display:grid;gap:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:start;font-size:13px;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{font-weight:700;font-size:16px}
+.about{border-top:1px solid var(--line);padding-top:22px;padding-bottom:40px;display:grid;gap:22px}
+.about h3{font-size:20px;margin-bottom:8px}
+.about ul{margin:0;padding-left:20px;max-width:75ch}
+.about li{margin-bottom:6px}
+</style>
+<div class="wrap sets">
+  <section>
+    <h3>Pitch</h3>
+    <label class="f">Reference A4 (Hz)<input type="number" id="a4" min="380" max="480" step="0.1" inputmode="decimal"></label>
+    <div id="ancwrap" style="display:grid;gap:12px">
+      <label class="f">Fixed string (tuned exactly to equal temperament)<select id="ancS"></select></label>
+      <div class="pair" id="ancpair">
+        <label class="f">Note<select id="ancN"></select></label>
+        <label class="f">Octave<select id="ancO"></select></label>
+      </div>
+    </div>
+    <p class="hint" id="cushint">A custom tuning keeps its own pitches. Change A4 to move it, or edit the strings above.</p>
+    <label class="f" id="lowbox">String 1 (hyperypate)<select id="low"><option value="own">the scale's own note below hypate</option><option value="tone">a whole tone below hypate</option></select></label>
+  </section>
+  <section>
+    <h3>Sound</h3>
+    <div class="sl">
+      <label><b>Tone colour <span id="vBr"></span></b><input type="range" id="sBr" min="0" max="1" step="0.01"></label>
+      <label><b>Sustain <span id="vDe"></span></b><input type="range" id="sDe" min="0.8" max="8" step="0.1"></label>
+      <label><b>Plucking point <span id="vPo"></span></b><input type="range" id="sPo" min="0.05" max="0.5" step="0.01"></label>
+      <label><b>Room <span id="vRo"></span></b><input type="range" id="sRo" min="0" max="1" step="0.01"></label>
+      <label><b>Volume <span id="vVo"></span></b><input type="range" id="sVo" min="0" max="1" step="0.01"></label>
+    </div>
+  </section>
+  <section>
+    <h3>View</h3>
+    <div id="vsLyra" style="display:grid;gap:12px">
+    <div class="pair">
+      <label class="f">Lowest string<select id="lt"><option value="1">at the top</option><option value="0">at the bottom</option></select></label>
+      <label class="f">Damping hand<select id="hand"><option value="L">on the left</option><option value="R">on the right</option></select></label>
+    </div>
+    </div>
+    <div id="vsVase" style="display:grid;gap:12px">
+      <label class="f">Lowest string<select id="ori"><option value="l">on the left</option><option value="r">on the right</option></select></label>
+      <label class="f">Lean<select id="lean"><option value="v20">20° to the left</option><option value="v">43° to the left (mirrored vase)</option><option value="r">upright</option><option value="h20">20° to the right</option><option value="h">43° to the right (as on the vase)</option></select></label>
+      <label class="f">Zoom <output id="zmO"></output><input type="range" id="zm" min="0.6" max="4" step="0.1"></label>
+    </div>
+    <div class="pair">
+      <label class="f">Note names on the lyre<select id="lb"><option value="1">show</option><option value="0">hide</option></select></label>
+      <label class="f">Colour hypate<select id="mkS"><option value="1">yes</option><option value="0">no</option></select></label>
+    </div>
+    <p class="hint">Mese is always red.</p>
+  </section>
+  <section>
+    <h3>Selected notes</h3>
+    <div id="combo" class="hint"></div>
+  </section>
+</div>
+
+<section class="wrap about">
+  <div>
+    <h3>Playing</h3>
+    <ul>
+      <li>Play it like a real lyre. On the left side, by the pegs, the fingers damp: hold a string to stop it sounding, or tap it quickly to pluck it with the finger, which sounds softer than the plectrum. On the right side, over the shell, drag across the strings to strum with the plectrum, or tap one string to pluck it. The faster the stroke, the louder. Strum while holding strings, and only the free ones sound.</li>
+      <li>With Select notes on, a tap also marks the string. Damp unselected then keeps all the other strings damped, like a held grip, so a strum sounds only the marked ones. Selected notes shows the intervals between the marked strings.</li>
+      <li>On a computer, hold the keys 1–9 to damp strings 1–9, press A S D F G H J K L to pluck them, and press the space bar to damp everything.</li><li>The buttons above the lyre switch between the horizontal lyre with damping and the lyre drawn after a red-figure vase painting, which is tilted and can be zoomed. On the vase lyre, swipe across the strings to strum and tap to pluck. Under View you can set the lowest string, the damping hand, the lean and the zoom.</li>
+      <li>The readout above the buttons shows the last two notes played, the interval between them in cents, and the nearest pure ratio within 3 cents.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>How the tunings are built</h3>
+    <ul>
+      <li>Every tuning is laid out on nine strings named by position: string 1 hyperypate, 2 hypate, 3 parhypate, 4 lichanos, 5 mese, 6 paramese, 7 trite, 8 paranete and 9 nete. The note's function (dynamis) in the tonos is shown in brackets.</li>
+      <li>A position is accepted only if strings 2–5 and 6–9 are pure fourths (4:3) and strings 5–6 a pure tone (9:8). The fixed notes then always sit on the same strings. The line under the description shows that the frame holds.</li>
+      <li>The position chooses which note of the Greater Perfect System falls on hypate. In Ptolemy's position the octave species of the tonos lies on hypate–nete. Iastiaiolia defaults to one step higher, with mese on hypate. Lydia defaults to one step lower, with lichanos hypaton on hypate, which covers the range of Mesomedes' hymns in the Lydian key. Only positions that keep the frame can be chosen.</li>
+      <li>Fixed string: by default the mese of the tonos is tuned exactly to equal temperament, at the pitch that keeps the strings closest to the default Iastiaiolia, so the lyre needs as little retuning as possible between tunings. Iastiaiolia itself has A3 exact. Choose a string to tune from another note.</li>
+      <li>Ptolemy and Build your own start from the Greater Perfect System (proslambanomenos to nete hyperbolaion) with two genera: one for meson and hyperbolaion, one for diezeugmenon and hypaton. The disjunctive tone is 9:8.</li>
+      <li>Lydia and Iastiaiolia: Ptolemy's theory mixes tense diatonic with tonic, but the kitharodes played ditonic. Both versions are included. In the sung variants the frame holds in only one position, with hypate meson on hypate.</li>
+      <li>The lyre tunings: malaka is tuned like tropoi, and sterea like tritai or hypertropa.</li>
+      <li>Aristoxenus' genera are counted in his twelfth-tones but scaled so that the fourth is a pure 4:3.</li>
+      <li>The old harmoniai of Aristides Quintilianus (De musica 1.9) use quarter-tone dieses of 50 cents, a ditone of 400 and a trihemitone of 300. They have gaps and different spans, so they lack the fixed frame and are shown from the lowest note on string 1. The Dorian spans a tone more than the octave and happens to fit the frame; the Iastian (six notes, a seventh) and Syntonolydian (five notes, a minor sixth) are shorter than an octave, which Monro (1894) took to mean that they are incomplete. Mese is the note a in Monro's letters for Aristides' notation; the Mixolydian leaps from f to b and has none.</li>
+      <li>Custom starts from the last tuning you chose. Each string can be moved in cents, set to a note, or set by a ratio above another string, and strings can be added or removed (3–12). Custom tunings and all settings are kept in this browser.</li>
+      <li>The microphone may be blocked when the page is shown inside another app. Open the page directly in Chrome or Safari to tune with the microphone, or use the text from Copy as text in any chromatic tuner set to the same A4.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const L2=x=>1200*Math.log2(x);
+const C=x=>{if(typeof x==='number')return x;const[a,b]=x.split('/');return L2(a/b)};
+const FOURTH=C('4/3'),TONE=C('9/8');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- tunings ---------- */
+const GEN=[
+['pt-enh','Ptolemy','enharmonic',['46/45','24/23','5/4']],
+['pt-mch','Ptolemy','soft chromatic',['28/27','15/14','6/5']],
+['pt-sch','Ptolemy','tense chromatic',['22/21','12/11','7/6']],
+['pt-mdi','Ptolemy','soft diatonic',['21/20','10/9','8/7']],
+['pt-ton','Ptolemy','tonic diatonic',['28/27','8/7','9/8']],
+['pt-dit','Ptolemy','ditonic diatonic',['256/243','9/8','9/8']],
+['pt-sdi','Ptolemy','tense diatonic',['16/15','9/8','10/9']],
+['pt-hom','Ptolemy','even diatonic',['12/11','11/10','10/9']],
+['ar-enh','Archytas','enharmonic',['28/27','36/35','5/4']],
+['ar-chr','Archytas','chromatic',['28/27','243/224','32/27']],
+['ar-dia','Archytas','diatonic',['28/27','8/7','9/8']],
+['er-enh','Eratosthenes','enharmonic',['40/39','39/38','19/15']],
+['er-chr','Eratosthenes','chromatic',['20/19','19/18','6/5']],
+['er-dia','Eratosthenes','diatonic',['256/243','9/8','9/8']],
+['di-enh','Didymus','enharmonic',['32/31','31/30','5/4']],
+['di-chr','Didymus','chromatic',['16/15','25/24','6/5']],
+['di-dia','Didymus','diatonic',['16/15','10/9','9/8']],
+['ax-enh','Aristoxenus','enharmonic',[50,50,400]],
+['ax-mch','Aristoxenus','soft chromatic',[200/3,200/3,1100/3]],
+['ax-hch','Aristoxenus','hemiolic chromatic',[75,75,350]],
+['ax-tch','Aristoxenus','tonic chromatic',[100,100,300]],
+['ax-mdi','Aristoxenus','soft diatonic',[100,150,250]],
+['ax-sdi','Aristoxenus','tense diatonic',[100,200,200]]
+].map(([id,who,name,iv])=>({id,who,name,iv}));
+const G=Object.fromEntries(GEN.map(g=>[g.id,g]));
+const SP=[['mix','Mixolydian',1],['lyd','Lydian',2],['phr','Phrygian',3],['dor','Dorian',4],['hlyd','Hypolydian',5],['hphr','Hypophrygian (Iastian)',6],['hdor','Hypodorian (Aeolian)',7]];
+const SPM=Object.fromEntries(SP.map(s=>[s[0],s])),SPN=Object.fromEntries(SP.map(s=>[s[2],s[0]]));
+const NAMES=['proslambanomenos','hypate hypaton','parhypate hypaton','lichanos hypaton','hypate meson','parhypate meson','lichanos meson','mese','paramese','trite diezeugmenon','paranete diezeugmenon','nete diezeugmenon','trite hyperbolaion','paranete hyperbolaion','nete hyperbolaion'];
+const PT=[
+{id:'tritai',grp:'Kithara',name:'Tritai',sp:'hdor',a:'pt-ton',b:'pt-ton',d:'Kithara, Hypodorian tonos. Tonic diatonic in every tetrachord.'},
+{id:'hyper',grp:'Kithara',name:'Hypertropa',sp:'phr',a:'pt-ton',b:'pt-ton',d:'Kithara, Phrygian tonos. Tonic diatonic in every tetrachord.'},
+{id:'parhyp',grp:'Kithara',name:'Parhypatai',sp:'dor',a:'pt-mdi',b:'pt-ton',d:'Kithara, Dorian tonos. Soft diatonic in meson, tonic in diezeugmenon.'},
+{id:'tropoi',grp:'Kithara',name:'Tropoi',sp:'hdor',a:'pt-sch',b:'pt-ton',d:'Kithara, Hypodorian tonos. Tense chromatic in meson, tonic in diezeugmenon.'},
+{id:'iast',grp:'Kithara',name:'Iastiaiolia',sp:'hphr',a:'pt-ton',b:'pt-dit',w:7,ref:{i:9,m:57},d:'Kithara, Hypophrygian tonos. Tonic in meson, ditonic in diezeugmenon, as the kitharodes played it.'},
+{id:'iastT',grp:'Kithara',name:'Iastiaiolia, sung variant',sp:'hphr',a:'pt-ton',b:'pt-sdi',w:4,d:'Ptolemy\'s theoretical form, which Hagel calls the sung variant: tonic in meson, tense diatonic in diezeugmenon.'},
+{id:'lydia',grp:'Kithara',name:'Lydia',sp:'dor',a:'pt-ton',b:'pt-dit',w:3,wtag:'Mesomedes',d:'Kithara, Dorian tonos. Tonic in meson, ditonic in diezeugmenon, as the kitharodes played it. The default position covers the range of Mesomedes\' hymns. The Hymn to the Muse also uses the exharmonic note N, which lies outside this tuning.'},
+{id:'lydiaT',grp:'Kithara',name:'Lydia, sung variant',sp:'dor',a:'pt-ton',b:'pt-sdi',d:'Ptolemy\'s theoretical form, which Hagel calls the sung variant: tonic in meson, tense diatonic in diezeugmenon.'},
+{id:'sterea',grp:'Lyre',name:'Sterea, Hypodorian',sp:'hdor',a:'pt-ton',b:'pt-ton',d:'Lyre. Tonic diatonic throughout in the Hypodorian tonos, the same notes as tritai.'},
+{id:'steph',grp:'Lyre',name:'Sterea, Phrygian',sp:'phr',a:'pt-ton',b:'pt-ton',d:'Lyre. Tonic diatonic throughout in the Phrygian tonos, the same notes as hypertropa.'},
+{id:'malaka',grp:'Lyre',name:'Malaka',sp:'hdor',a:'pt-sch',b:'pt-ton',d:'Lyre, Hypodorian tonos. The same notes as the kithara\'s tropoi: tense chromatic in meson, tonic in diezeugmenon.'}
+];
+const PTM=Object.fromEntries(PT.map(p=>[p.id,p]));
+const AQ=[
+{id:'lyd',name:'Lydian',u:[1,8,4,1,1,8,1],me:2,l:'e* f a b b* c e e*'},
+{id:'dor',name:'Dorian',u:[4,1,1,8,4,1,1,8],me:4,l:'d e e* f a b b* c e'},
+{id:'phr',name:'Phrygian',u:[4,1,1,8,4,1,1,4],me:4,l:'d e e* f a b b* c d'},
+{id:'iast',name:'Iastian',u:[1,1,8,6,4],me:3,l:'e e* f a c d'},
+{id:'mix',name:'Mixolydian',u:[1,1,4,4,1,1,12],me:null,l:'b b* c d e e* f b'},
+{id:'slyd',name:'Syntonolydian',u:[1,1,8,6],me:3,l:'e e* f a c'}
+];
+const AQM=Object.fromEntries(AQ.map(a=>[a.id,a]));
+const THET=['hyperypate','hypate','parhypate','lichanos','mese','paramese','trite','paranete','nete'];
+const PC=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const PCN=PC.map(p=>p.replace('#','♯'));
+/* reference: the default Iastiaiolia as MIDI note + cents, strings 1–9: E+2 F#+6 G#+10 A B+4 C#+8 D−29 E+2 F#+6 */
+const IAST=[52.02,54.06,56.10,57,59.04,61.08,61.71,64.02,66.06];
+
+/* ---------- intervals and ratios ---------- */
+const INAMES={'1/1':'unison','2/1':'octave','3/2':'pure fifth','4/3':'pure fourth','5/4':'major third','6/5':'minor third','9/8':'whole tone','10/9':'minor whole tone','8/7':'septimal whole tone','16/15':'diatonic semitone','256/243':'limma','2187/2048':'apotome','32/27':'Pythagorean minor third','81/64':'ditone','5/3':'major sixth','8/5':'minor sixth','27/16':'Pythagorean major sixth','128/81':'Pythagorean minor sixth','7/4':'harmonic seventh','16/9':'minor seventh','9/5':'minor seventh','15/8':'major seventh','243/128':'Pythagorean major seventh','7/6':'septimal minor third','9/7':'septimal major third','28/27':'septimal quarter tone','729/512':'Pythagorean tritone','45/32':'tritone'};
+const RATS=['1/1','256/243','28/27','36/35','46/45','24/23','22/21','21/20','16/15','15/14','14/13','13/12','12/11','11/10','10/9','9/8','8/7','7/6','32/27','6/5','11/9','5/4','81/64','9/7','4/3','11/8','7/5','45/32','64/45','729/512','10/7','3/2','14/9','128/81','8/5','13/8','5/3','27/16','12/7','7/4','16/9','9/5','15/8','243/128','2/1'].map(s=>{const[p,q]=s.split('/').map(Number);return{p,q,c:L2(p/q)}});
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function ratioOf(d){
+  const a=Math.abs(d);let k=0;while(a-1200*(k+1)>-3&&k<4)k++;
+  const rem=a-1200*k;let best=null;
+  for(const r of RATS){const e=rem-r.c;if(Math.abs(e)<=3&&(!best||Math.abs(e)<Math.abs(best.e)))best={...r,e}}
+  if(!best)return null;
+  let p=best.p*2**k,q=best.q;const g=gcd(p,q);p/=g;q/=g;
+  if(p/q>2&&best.p===best.q){p=2**k;q=1}
+  return{p,q,e:best.e,name:INAMES[p+'/'+q]||(k&&INAMES[best.p+'/'+best.q]?'octave + '+INAMES[best.p+'/'+best.q]:'')};
+}
+const nf1=new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
+const sgn=x=>Math.abs(x)<0.05?'±0':(x>0?'+':'−')+nf1.format(Math.abs(x));
+const fmt=d=>{const r=Math.round(d);return r===0?'±0':(r>0?'+':'−')+Math.abs(r)};
+function ivText(d){const r=ratioOf(d);let s=`${sgn(d)} c`;if(r)s+=` ≈ ${r.p}:${r.q}${Math.abs(r.e)>=0.5?` (${sgn(-r.e)} c)`:''}${r.name?' · '+r.name:''}`;return s}
+const noteC=c=>{const n=Math.round(c/100),k=n+57,pc=((k%12)+12)%12;return{nm:PCN[pc],asc:PC[pc],oct:Math.floor(k/12),dev:c-n*100}};
+const lbl=c=>{const n=noteC(c);return `${n.nm}${n.oct} ${sgn(n.dev)}`};
+const noteOf=m=>{const r=Math.round(m);return PCN[((r%12)+12)%12]+(Math.floor(r/12)-1)};
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+
+/* ---------- state ---------- */
+const KEY='ancientlyre1';
+const DEF={tab:'pt',prev:'pt',pt:'iast',aq:'lyd',own:{sp:'hdor',a:'pt-ton',b:'pt-dit'},win:{},a4:440,anc:{pt:{s:'auto',n:9,o:3},own:{s:'auto',n:9,o:3},aq:{s:1,n:4,o:3}},low:'own',cus:null,cusName:'',br:.55,de:4,po:.18,ro:.3,vo:.8,lt:1,hand:'L',view:'lyra',ori:'l',lean:'v20',zm:1.3,lb:1,mk:1};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const n=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(n&&typeof n==='object'){Object.assign(S,n);S.anc=Object.assign(JSON.parse(JSON.stringify(DEF.anc)),n.anc||{});S.win=n.win||{}}
+  else{const o=JSON.parse(localStorage.getItem('antikstam4')||'null');
+    if(o&&typeof o==='object'){['tab','pt','aq','a4','low'].forEach(k=>{if(o[k]!=null)S[k]=o[k]});if(o.own)S.own=o.own;if(o.win)S.win=o.win;if(o.anc)S.anc=Object.assign(S.anc,o.anc)}}}catch(e){}
+if(!['pt','own','aq','cus'].includes(S.tab))S.tab='pt';
+if(!['pt','own','aq'].includes(S.prev))S.prev='pt';
+if(!PTM[S.pt])S.pt=DEF.pt;if(!AQM[S.aq])S.aq=DEF.aq;
+if(!S.own||!SPM[S.own.sp]||!G[S.own.a]||!G[S.own.b])S.own=JSON.parse(JSON.stringify(DEF.own));
+if(!(Array.isArray(S.cus)&&S.cus.length>=2&&S.cus.every(x=>typeof x==='number'&&isFinite(x))))S.cus=null;
+if(S.tab==='cus'&&!S.cus)S.tab='pt';
+if(!(S.a4>=380&&S.a4<=480))S.a4=440;
+let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY+'.saved')||'[]')}catch(e){}
+if(!Array.isArray(saved))saved=[];saved=saved.filter(s=>s&&Array.isArray(s.strings)&&s.strings.length>=2);
+let svT=0;
+const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)};
+const storeSaved=()=>{try{localStorage.setItem(KEY+'.saved',JSON.stringify(saved))}catch(e){}};
+
+const ivC=id=>{const c=G[id].iv.map(C),s=c.reduce((x,y)=>x+y,0),k=FOURTH/s;return c.map(x=>x*k)};
+function gps(a,b){const A=ivC(a),B=ivC(b),r=[0,TONE];
+  B.forEach(x=>r.push(r[r.length-1]+x));A.forEach(x=>r.push(r[r.length-1]+x));
+  r.push(r[r.length-1]+TONE);B.forEach(x=>r.push(r[r.length-1]+x));A.forEach(x=>r.push(r[r.length-1]+x));
+  const f=i=>i>14?f(i-7)+1200:i<0?f(i+7)-1200:r[i];return f}
+/* the frame: strings 2–5 and 6–9 pure fourths, 5–6 a pure tone */
+const okFrame=d=>Math.abs(d[0]-FOURTH)<.5&&Math.abs(d[1]-TONE)<.5&&Math.abs(d[2]-FOURTH)<.5;
+const winOk=(f,h)=>okFrame([f(h+3)-f(h),f(h+4)-f(h+3),f(h+7)-f(h+4)]);
+const winsOf=f=>[1,2,3,4,5,6,7].filter(h=>winOk(f,h));
+
+function tuning(tab){
+  let title,desc,mid,names,frame=null,refLabel='',wins=null,h=null,st=null,p=null;
+  if(tab==='cus'){
+    const cs=S.cus&&S.cus.length?S.cus:[0,200,400];
+    mid=cs.map(c=>69+c/100);names=cs.map((_,k)=>cs.length===9?THET[k]:'');
+    title=S.cusName||'Custom tuning';desc='Your own tuning. Edit the strings above, paste a tuning as text, or save it in this browser.';
+  }else if(tab==='aq'){const q=AQM[S.aq]||AQ[0];const rel=[0];q.u.forEach(u=>rel.push(rel[rel.length-1]+u*50));names=rel.map((_,k)=>k===q.me?'mese':'');
+    title=q.name+' harmonia';desc='Aristides Quintilianus, enharmonic with quarter tones. Intervals: '+q.u.map(u=>({1:'diesis',4:'tone',6:'1½ tones',8:'ditone',12:'3 tones'}[u])).join(' · ')+'. Notes in Monro\'s letters: '+q.l+' (* = a diesis higher)'+(q.me==null?'. There is no mese: the scale leaps from f to b.':', with mese on a.');
+    const an=S.anc.aq,ai=Math.min(an.s==='auto'?1:an.s,rel.length)-1,ma=(+an.o+1)*12+ +an.n;mid=rel.map(c=>ma+(c-rel[ai])/100)}
+  else{
+    const isPt=tab==='pt';p=isPt?(PTM[S.pt]||PT[0]):S.own;const f=gps(p.a,p.b);
+    if(isPt){st=SPM[p.sp][2];wins=winsOf(f);const want=S.win[p.id]??p.w??st;h=[want,p.w,st].find(k=>k!=null&&winOk(f,k))??wins[0]??st}
+    else{h=SPM[S.own.sp][2];if(!winOk(f,h)){const w=winsOf(f);if(w.length){h=w[0];S.own.sp=SPN[h]}}}
+    const idx=[0,1,2,3,4,5,6,7,8].map(k=>h-1+k);
+    const rel=idx.map(i=>f(i)-f(idx[0]));
+    if(S.low==='tone')rel[0]=rel[1]-TONE;
+    frame=[rel[4]-rel[1],rel[5]-rel[4],rel[8]-rel[5]];
+    names=idx.map((i,k)=>{const t=THET[k];if(k===0&&S.low==='tone')return t+' (a tone below hypate)';const d=NAMES[i]||'';return t+(d&&d.split(' ')[0]!==t?' (function: '+d+')':'')});
+    if(isPt){title=p.name;desc=p.d}else{title=SPM[S.own.sp][1]+' octave species on hypate–nete';desc='Meson and hyperbolaion: '+G[p.a].who+', '+G[p.a].name+'. Diezeugmenon and hypaton: '+G[p.b].who+', '+G[p.b].name+'.'}
+    const an=S.anc[tab];
+    if(an.s==='auto'){
+      let R=isPt&&p.ref?p.ref:null;const off=i=>idx.map((_,k)=>(rel[k]+f(idx[0])-f(i))/100);
+      if(!R){const o=off(7);let best=null;for(let m=36;m<=84;m++){const e=o.reduce((s,x,k)=>s+(m+x-IAST[k])**2,0);if(!best||e<best.e)best={m,e}}R={i:7,m:best.m}}
+      const o=off(R.i);mid=o.map(x=>R.m+x);const k=idx.indexOf(R.i);
+      refLabel='Default: '+(R.i===7?'mese ':'')+noteOf(R.m)+' exact'+(k>=0?' (string '+(k+1)+')':'');
+    }else{const ai=Math.min(an.s,rel.length)-1,ma=(+an.o+1)*12+ +an.n;mid=rel.map(c=>ma+(c-rel[ai])/100)}
+  }
+  const strings=mid.map((m,i)=>{const r=Math.round(m);
+    return{m,c:(m-69)*100,f:S.a4*2**((m-69)/12),r,name:PCN[((r%12)+12)%12],oct:Math.floor(r/12)-1,dev:(m-r)*100,gr:names[i],step:i?(m-mid[i-1])*100:null}});
+  return{title,desc,strings,frame,refLabel,wins,h,st,p,tab};
+}
+
+let T=tuning(S.tab),lock=null,sel=[],selMode=false,muteUnsel=false,editIdx=0,last=[];
+const n_=()=>T.strings.length;
+const eff=i=>T.strings[i].c;
+const freq=i=>T.strings[i].f;
+const role=i=>{if(T.tab==='aq'){const q=AQM[S.aq];return q&&i===q.me?'me':''}if(!(T.frame||(T.tab==='cus'&&n_()>=5)))return'';if(i===4)return'me';if(i===1&&S.mk)return'hy';return''};
+function toText(dec){return T.strings.map(s=>{const n=noteC(s.c),d=dec?Math.round(n.dev*10)/10:Math.round(n.dev);return n.asc+n.oct+(Math.abs(d)>=(dec?0.05:0.5)?(d>0?'+':'-')+Math.abs(d):'')}).join(' ')}
+
+/* ---------- rendering: picker, settings, string list ---------- */
+function renderPick(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  $('#builder').hidden=S.tab!=='own';$('#winrow').hidden=S.tab!=='pt';$('#cusbox').hidden=S.tab!=='cus';
+  let h='';
+  if(S.tab==='pt'){let g='';PT.forEach(p=>{if(p.grp!==g){g=p.grp;h+=`<span class="grp">${g}</span>`}h+=`<button data-p="${p.id}" class="${p.id===S.pt?'on':''}">${p.name}</button>`});
+    const p=T.p,tags=k=>{const t=[];if(k===T.st)t.push('Ptolemy');if(k===p.w&&p.wtag)t.push(p.wtag);return t.length?' – '+t.join(', '):''};
+    $('#win').innerHTML=T.wins.map(k=>`<option value="${k}">${cap(NAMES[k])} (${SPM[SPN[k]][1].split(' ')[0]})${tags(k)}</option>`).join('');$('#win').value=T.h}
+  if(S.tab==='aq')h=AQ.map(a=>`<button data-q="${a.id}" class="${a.id===S.aq?'on':''}">${a.name}</button>`).join('');
+  $('#chips').innerHTML=h;$('#chips').hidden=!h;
+  if(S.tab==='own'){const f=gps(S.own.a,S.own.b);$('#bSp').innerHTML=SP.map(s=>{const ok=winOk(f,s[2]);return `<option value="${s[0]}"${ok?'':' disabled'}>${s[1]}${ok?'':' (breaks the frame)'}</option>`}).join('');
+    $('#bSp').value=S.own.sp;$('#bA').value=S.own.a;$('#bB').value=S.own.b}
+}
+function renderSettings(){
+  $('#a4').value=S.a4;
+  const cus=S.tab==='cus';$('#ancwrap').hidden=cus;$('#cushint').hidden=!cus;$('#lowbox').hidden=cus||S.tab==='aq';$('#low').value=S.low;
+  if(!cus){const an=S.anc[S.tab],auto=an.s==='auto'&&S.tab!=='aq';
+    $('#ancS').innerHTML=(S.tab==='aq'?'':`<option value="auto">${T.refLabel}</option>`)+T.strings.map((s,i)=>`<option value="${i+1}">String ${i+1}</option>`).join('');
+    $('#ancS').value=auto?'auto':String(Math.min(an.s==='auto'?1:an.s,n_()));$('#ancN').value=an.n;$('#ancO').value=an.o;$('#ancpair').hidden=auto}
+}
+function renderStrings(){
+  $('#tname').textContent=T.title;$('#tdesc').textContent=T.desc;
+  const fr=T.frame;
+  if(fr){const ok=okFrame(fr);$('#frame').innerHTML=`Fixed notes: strings 2–5 ${Math.round(fr[0])} c · 5–6 ${Math.round(fr[1])} c · 6–9 ${Math.round(fr[2])} c <b class="${ok?'ok':'bad'}">${ok?'✓ fourth, tone, fourth':'✗ the frame does not hold with these genera'}</b>${T.wins&&T.wins.length===1?' Only one position keeps the frame in this tuning.':''}`}
+  else $('#frame').textContent=T.tab==='aq'?'The old harmoniai have no fixed frame, so the strings are counted from the lowest note. Mese is still marked red where the scale has it.':'';
+  $('#frame').hidden=!$('#frame').textContent;
+  $('#lgHy').hidden=!T.strings.some((_,i)=>role(i)==='hy');$('#lgMe').hidden=!T.strings.some((_,i)=>role(i)==='me');
+  const n=n_(),cus=T.tab==='cus';
+  $('#strings').innerHTML=T.strings.map((s,i)=>{const r=role(i),st=s.step!=null?(()=>{const q=ratioOf(s.step);return' · step '+Math.round(s.step)+' c'+(q?' ≈ '+q.p+':'+q.q:'')})():'';
+    return `<li data-i="${i}" class="${cus&&i===editIdx?'ed':''}">
+    <button class="bd${lock===i?' lock':''}" data-lock="${i}" aria-label="Lock the microphone to string ${i+1}">${i+1}</button>
+    <div><div class="nm">${r?`<span class="dot" style="background:var(--${r==='hy'?'hyp':'mese'})"></span>`:''}<b>${s.name}${s.oct}</b><span class="dv">${fmt(s.dev)}</span></div>
+    <div class="str" style="--w:${(5-3*i/Math.max(1,n-1)).toFixed(1)}px"></div>
+    <div class="sub2">${s.gr?esc(s.gr)+' · ':''}${s.f.toFixed(2)} Hz${st}</div></div>
+    <div class="sacts"><button data-play="${i}" aria-label="Play string ${i+1}">▶</button><button data-hold="${i}" class="${drones[i]?'on':''}">Hold</button></div></li>`}).join('');
+}
+function renderCus(){
+  if(S.tab!=='cus')return;
+  $('#cFrom').textContent='Start again from '+tuning(S.prev).title;
+  if(document.activeElement!==$('#txt'))$('#txt').value=toText(true);
+  $('#edS').innerHTML=T.strings.map((s,i)=>`<option value="${i}">String ${i+1}: ${esc(lbl(s.c))} · ${s.f.toFixed(2)} Hz</option>`).join('');$('#edS').value=editIdx;
+  const ref=editIdx?editIdx-1:Math.min(1,n_()-1);
+  $('#edRef').innerHTML=T.strings.map((s,j)=>`<option value="${j}"${j===ref?' selected':''}>${j+1}: ${esc(lbl(s.c))}</option>`).join('');
+  $('#svRow').hidden=!saved.length;
+  $('#svSel').innerHTML=saved.map((s,i)=>`<option value="${i}">${esc(s.name)} (${s.strings.length} strings)</option>`).join('');
+  const k=saved.findIndex(s=>s.name===S.cusName);if(k>=0)$('#svSel').value=k;
+  ['addLo','addHi'].forEach(id=>$('#'+id).disabled=n_()>=12);['rmLo','rmHi'].forEach(id=>$('#'+id).disabled=n_()<=3);
+}
+
+let lastN=n_();
+function update(hard){
+  if(hard){stopAll();sel=[];lock=null}
+  T=tuning(S.tab);
+  if(n_()!==lastN||amp.length!==n_()){resetAudioArrays();lastN=n_()}
+  if(!hard)retune();
+  sel=sel.filter(i=>i<n_());last=last.filter(i=>i<n_());if(lock!=null&&lock>=n_())lock=null;editIdx=Math.max(0,Math.min(editIdx,n_()-1));
+  renderPick();renderSettings();renderStrings();renderCus();drawLyre();renderCombo();showRead();scheduleBuild();save();
+  document.title=T.title+' – Ancient lyre';
+}
+
+/* ---------- lyre (canvas): left hand damps, right hand strums ---------- */
+const cv=$('#cv'),g2=cv.getContext('2d'),startEl=$('#start');
+let CW=0,CH=0,dpr=1,GE=null,amp=[],damp=[],keyDamp=[],micI=-1,micGood=false;
+function sizeArrays(){const n=n_();amp=new Array(n).fill(0);vamp=new Array(n).fill(0);damp=new Array(n).fill(0);keyDamp=new Array(n).fill(false)}
+const isDamped=i=>damp[i]>0||keyDamp[i]||(muteUnsel&&sel.length>0&&!sel.includes(i));
+const mir=()=>S.hand==='R';
+const px=x=>mir()?CW-x:x;
+function geom(){const n=n_(),top=CH*.055,bot=CH*.945,gap=n>1?(bot-top)/(n-1):0;
+  return{ys:T.strings.map((_,i)=>top+gap*(S.lt?i:n-1-i)),gap,yoke:CW*.045,bridge:CW*.86,tail:CW*.975,split:CW*.46,top,bot}}
+function drawLyre(){if(S.view==='vase')drawVase();else if(CW)GE=geom()}
+const hideStart=()=>startEl.classList.add('off');
+new ResizeObserver(()=>{dpr=window.devicePixelRatio||1;CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);g2.setTransform(dpr,0,0,dpr,0,0);drawLyre()}).observe(cv);
+function nearest(y){if(!GE)return -1;let best=-1,bd=1e9;GE.ys.forEach((sy,i)=>{const d=Math.abs(sy-y);if(d<bd){bd=d;best=i}});return bd<=Math.max(GE.gap,24)?best:-1}
+const T60=i=>Math.max(.5,S.de*Math.min(1.6,(196/freq(i))**.35));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastT=performance.now();
+function line(c,x0,x1,y){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}
+function draw(now){
+  requestAnimationFrame(draw);
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(!GE||!CW||S.view!=='lyra')return;
+  const c=g2,n=n_(),G=GE,M=mir();
+  c.clearRect(0,0,CW,CH);c.fillStyle='#140c08';c.fillRect(0,0,CW,CH);
+  /* the shell under the bridge */
+  const sx=G.split,sw=CW-sx,gx=px(sx+sw*.6);
+  const grd=c.createRadialGradient(gx,CH*.5,10,gx,CH*.5,Math.max(sw,CH)*.7);
+  grd.addColorStop(0,'#6e4322');grd.addColorStop(.55,'#4a2a15');grd.addColorStop(1,'#25150c');
+  c.fillStyle=grd;c.beginPath();
+  const rx=M?CW-(sx+6)-(sw-10):sx+6,ry=G.top-G.gap*.7,rw=sw-10,rh=G.bot-G.top+G.gap*1.4;
+  if(c.roundRect)c.roundRect(rx,ry,rw,rh,Math.min(60,sw*.25));else c.rect(rx,ry,rw,rh);
+  c.fill();c.strokeStyle='rgba(227,165,72,.18)';c.lineWidth=1;c.stroke();
+  /* yoke, bridge and tailpiece */
+  c.fillStyle='#7a4524';c.fillRect(px(G.yoke)-6,G.top-G.gap*.6,12,G.bot-G.top+G.gap*1.2);
+  c.fillStyle='#d8c094';c.fillRect(px(G.bridge)-3,G.top-G.gap*.35,6,G.bot-G.top+G.gap*.7);
+  c.fillStyle='#5a3219';c.fillRect(px(G.tail)-4,G.top-G.gap*.3,8,G.bot-G.top+G.gap*.6);
+  const fs=Math.round(Math.max(13,Math.min(17,G.gap*.3)));
+  for(let i=0;i<n;i++){
+    const y=G.ys[i],dm=isDamped(i),r=role(i),x0=px(G.yoke),x1=px(G.bridge);
+    amp[i]*=Math.exp(-(dm?1/.03:6.9/T60(i))*dt);if(amp[i]<.004)amp[i]=0;
+    const th=3-1.5*i/Math.max(1,n-1);
+    const col=r==='me'?(dm?'#8a2a22':'#ff2418'):r==='hy'?(dm?'#8a7330':'#f5c451'):(dm?'#8d7b5d':'#eedcb2');
+    if(sel.includes(i)){c.strokeStyle='rgba(255,248,234,.16)';c.lineWidth=G.gap*.55;line(c,x0,x1,y)}
+    if(i===micI){c.strokeStyle=micGood?'rgba(92,201,140,.55)':'rgba(255,248,234,.32)';c.lineWidth=Math.max(8,G.gap*.32);line(c,x0,x1,y)}
+    c.strokeStyle='rgba(238,220,178,.5)';c.lineWidth=th*.8;line(c,px(G.bridge),px(G.tail),y);
+    const A=amp[i]*G.gap*.34*(reduce?.6:(.8+.2*Math.random()));
+    if(A>.4){const mx=px((G.yoke+G.bridge)/2);c.fillStyle=r==='me'?'rgba(255,36,24,.3)':r==='hy'?'rgba(245,196,81,.25)':'rgba(238,220,178,.22)';
+      c.beginPath();c.moveTo(x0,y);c.quadraticCurveTo(mx,y-A*2,x1,y);c.quadraticCurveTo(mx,y+A*2,x0,y);c.fill()}
+    c.strokeStyle=col;c.lineWidth=r?th+1:th;line(c,x0,x1,y);
+    c.fillStyle='#c9a36a';c.beginPath();c.arc(x0,y,4.5,0,Math.PI*2);c.fill();
+    if(S.lb){const s=T.strings[i],sl=sel.includes(i),dv=Math.round(s.dev);
+      c.textAlign=M?'right':'left';c.font=(r||sl?'700 ':'')+fs+'px "Alegreya Sans",system-ui,sans-serif';
+      c.fillStyle=r==='me'?'#ff5a4a':r==='hy'?'#f5c451':sl?'#fff8ea':'rgba(243,231,209,.78)';
+      c.fillText((i+1)+'  '+s.name+s.oct+(dv?' '+fmt(dv):'')+(r==='me'?'  mese':r==='hy'?'  hypate':''),px(G.yoke+12),y-Math.max(6,G.gap*.16))}
+    if(keyDamp[i]||(muteUnsel&&sel.length&&!sel.includes(i))){c.fillStyle='rgba(227,165,72,.55)';c.beginPath();c.arc(px(G.yoke+26),y,Math.min(9,G.gap*.2),0,Math.PI*2);c.fill()}
+  }
+  ptrs.forEach(p=>{
+    if(p.zone==='L'){const y=p.s>=0?G.ys[p.s]:p.y;c.fillStyle=p.s>=0?'rgba(227,165,72,.45)':'rgba(243,231,209,.15)';c.beginPath();c.arc(px(Math.min(p.x,G.split-8)),y,15,0,Math.PI*2);c.fill()}
+    else{const x=px(p.x);c.fillStyle='rgba(243,231,209,.85)';c.beginPath();c.moveTo(x,p.y-12);c.lineTo(x+9,p.y+6);c.lineTo(x-9,p.y+6);c.closePath();c.fill()}
+  });
+}
+
+/* ---------- vase lyre (SVG, tilted, zoomable) ---------- */
+const gS=$('#strs'),svg=$('#lyre');
+const CB0=[437,112],CB1=[697,359],BR0=[166,615],BR1=[246,682],TA=.19,TB=.88;
+let M=[1,0,0,1,0,0];
+const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const ap=p=>[M[0]*p[0]+M[2]*p[1]+M[4],M[1]*p[0]+M[3]*p[1]+M[5]];
+function setLean(){
+  const f={h:1,h20:.47,r:0,v20:-.47,v:-1}[S.lean]??-.47,mir=f<0;
+  const a=(mir?1:-1)*42.5*(1-Math.abs(f))*Math.PI/180,cx=432,cy=400,co=Math.cos(a),si=Math.sin(a);
+  const R=mul(mul([1,0,0,1,cx,cy],[co,si,-si,co,0,0]),[1,0,0,1,-cx,-cy]);
+  M=mir?mul(R,[-1,0,0,1,864,0]):R;
+  const m=`matrix(${M.join(' ')})`;
+  document.querySelectorAll('#lyre .art').forEach(e=>e.setAttribute('transform',m));
+  $('#shce').setAttribute('transform',m+' rotate(-20 262 568)');
+}
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+let labs=[],GM=[],paths=[],halos=[],vamp=[],vraf=0,vmic=-1;
+function drawVase(){
+  if(S.view!=='vase')return;
+  const n=n_();
+  setLean();const flip=(ap(CB0)[0]>ap(CB1)[0])!==(S.ori==='r');
+  GM=T.strings.map((_,i)=>{const j=flip?n-1-i:i,u=n>1?j/(n-1):.5;
+    const Tp=ap(lerp(CB0,CB1,TA+(TB-TA)*u)),B=ap(lerp(BR0,BR1,u)),dx=B[0]-Tp[0],dy=B[1]-Tp[1],len=Math.hypot(dx,dy);
+    return{T:Tp,B,len,u,d:[dx/len,dy/len],nr:[-dy/len,dx/len]}});
+  gS.textContent='';paths=[];halos=[];labs=[];vmic=-1;
+  const mk=(tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);gS.appendChild(e);return e};
+  T.strings.forEach((s,i)=>{
+    const{T:Tp,B,d}=GM[i],w=3-1.6*(n>1?i/(n-1):0),r=role(i),cl=r?' '+r:'',dd=`M${Tp[0]} ${Tp[1]}L${B[0]} ${B[1]}`;
+    const h=mk('path',{class:'halo',d:dd});h.style.display=sel.includes(i)?'':'none';halos.push(h);
+    const p1=mk('path',{class:'s'+cl,d:dd,'stroke-width':r?w+1.2:w});
+    const p2=mk('path',{class:'s2'+cl,d:dd,'stroke-width':r?w+1.2:w,'clip-path':'url(#shc)'});
+    paths.push([p1,p2]);
+    mk('circle',{cx:Tp[0],cy:Tp[1],r:r?6:4.5,fill:r?`var(--${r==='hy'?'hyp':'mese'})`:'var(--vase)'});
+    if(!S.lb)return;
+    const nt=noteC(s.c),lx=Tp[0]-d[0]*18,ly=Tp[1]-d[1]*18;let ang=Math.atan2(-d[1],-d[0])*180/Math.PI,anc='start';if(Math.abs(ang)>90){ang+=180;anc='end'}
+    const t=mk('text',{x:lx,y:ly,transform:`rotate(${ang} ${lx} ${ly})`,'text-anchor':anc,dy:7,'font-size':21,class:(sel.includes(i)?'sel ':'')+r});labs[i]=t;
+    const a1=document.createElementNS(NS,'tspan');a1.setAttribute('font-weight',700);a1.textContent=nt.nm+nt.oct;t.appendChild(a1);
+    const dv=Math.round(nt.dev);if(dv){const a2=document.createElementNS(NS,'tspan');a2.setAttribute('font-size',16);a2.setAttribute('dx',4);a2.textContent=sgn(dv);t.appendChild(a2)}
+  });
+  if(GM.length)fitView();
+}
+const OUT=[[196,532],[221,410],[252,325],[318,246],[405,184],[484,133],[524,101],[345,632],[488,599],[572,553],[622,492],[659,408],[693,311],[437,112],[697,359],[150,610],[253,694]];
+for(let k=0;k<24;k++){const a=k/24*2*Math.PI,r=-20*Math.PI/180,x=113*Math.cos(a),y=118*Math.sin(a);OUT.push([262+x*Math.cos(r)-y*Math.sin(r),568+x*Math.sin(r)+y*Math.cos(r)])}
+function fitView(){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  OUT.forEach(p=>{const q=ap(p);add(q[0]-14,q[1]-14);add(q[0]+14,q[1]+14)});
+  try{gS.querySelectorAll('text').forEach(t=>{const b=t.getBBox(),m=t.getCTM(),sm=svg.getCTM();if(!m||!sm)return;const k=sm.inverse().multiply(m);
+    [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].forEach(([x,y])=>{const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const r=pt.matrixTransform(k);add(r.x,r.y)})})}catch(e){}
+  const z=+S.zm||1;let vx,vy,W,H;
+  svg.style.height=innerWidth<900?'64vh':'70vh';
+  const rc=svg.getBoundingClientRect();if(rc.width<20||rc.height<20)return;const asp=rc.width/rc.height;
+  const fw=x1-x0+12,fh=y1-y0+12;
+  let sx=0,sy=0;GM.forEach(q=>{sx+=q.T[0]+(q.B[0]-q.T[0])*.56;sy+=q.T[1]+(q.B[1]-q.T[1])*.56});sx/=GM.length;sy/=GM.length;
+  const span=y=>{let a=1e9,b=-1e9;GM.forEach(q=>{const dy=q.B[1]-q.T[1];if(Math.abs(dy)<1)return;const t=(y-q.T[1])/dy;if(t<0||t>1)return;const x=q.T[0]+(q.B[0]-q.T[0])*t;a=Math.min(a,x);b=Math.max(b,x)});return b>a?{w:b-a,m:(a+b)/2}:{w:0,m:sx}};
+  W=Math.max(fw,fh*asp)/z;H=W/asp;
+  for(let it=0;it<2;it++){const s1=span(sy+H*.12),s2=span(sy-H*.3);W=Math.max(Math.max(fw,fh*asp)/z,s1.w*1.1+34,s2.w*1.05+24);H=W/asp}
+  const k=Math.max(0,Math.min(1,(z-1)/.8)),mx=span(sy+H*.12).m,cx=(x0+x1)/2+(mx-(x0+x1)/2)*k,cy=(y0+y1)/2+(sy-(y0+y1)/2)*k;
+  vx=cx-W/2;vy=cy-H/2-H*.07;
+  svg.style.height=(rc.height*1.15)+'px';H*=1.15;
+  svg.setAttribute('viewBox',`${vx} ${vy} ${W} ${H}`);
+  const zd=$('#zdots');zd.textContent='';
+  const mk=(par,tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par.appendChild(e);return e};
+  const sc=Math.min(1,1.7/z),fs=21*sc,m=fs*1.2,n=GM.length,sp=n>1?30*8/(n-1):30;
+  if(z>1.02)GM.forEach((q,i)=>{const{T:Tp,B,d,nr}=q;let P=Tp;
+    for(let u=0;u<=.9;u+=.01){const x=Tp[0]+(B[0]-Tp[0])*u,y=Tp[1]+(B[1]-Tp[1])*u;P=[x,y];if(x>vx+m&&x<vx+W-m&&y>vy+m&&y<vy+H-m)break}
+    const r=role(i);mk(zd,'circle',{cx:P[0],cy:P[1],r:(r?7:4.5)*sc+1,fill:r?`var(--${r==='hy'?'hyp':'mese'})`:'var(--vase)',stroke:'var(--clay)','stroke-width':1.2*sc});
+    const t=labs[i];if(!t)return;
+    const off=sp*.42;let ang=Math.atan2(d[1],d[0])*180/Math.PI,anc='start';if(Math.abs(ang)>90){ang+=180;anc='end'}
+    const lx=P[0]+nr[0]*off+d[0]*10*sc,ly=P[1]+nr[1]*off+d[1]*10*sc;
+    t.setAttribute('x',lx);t.setAttribute('y',ly);t.setAttribute('transform',`rotate(${ang} ${lx} ${ly})`);t.setAttribute('text-anchor',anc);t.setAttribute('font-size',fs);t.setAttribute('dy',fs*.33);
+    t.querySelectorAll('tspan').forEach((ts,j)=>{if(j)ts.setAttribute('font-size',fs*.76)})});
+}
+let rzT=0,rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<2&&document.activeElement&&document.activeElement.matches('input,textarea'))return;rzW=innerWidth;cancelAnimationFrame(rzT);rzT=requestAnimationFrame(()=>{if(S.view==='vase')drawVase()})});
+function vkick(){if(!vraf)vraf=requestAnimationFrame(vframe)}
+function vframe(t){
+  vraf=0;let any=false;
+  for(let i=0;i<paths.length;i++){
+    const{T:Tp,B,nr}=GM[i];
+    if(vamp[i]>0.004){vamp[i]*=0.962;any=true;const o=vamp[i]*8*Math.sin(t*0.11+i*1.7),mx=(Tp[0]+B[0])/2+nr[0]*o,my=(Tp[1]+B[1])/2+nr[1]*o;
+      const dd=`M${Tp[0]} ${Tp[1]}Q${mx} ${my} ${B[0]} ${B[1]}`;for(const p of paths[i]){p.setAttribute('d',dd);p.classList.toggle('on',vamp[i]>0.12)}}
+    else if(vamp[i]>0){vamp[i]=0;for(const p of paths[i]){p.setAttribute('d',`M${Tp[0]} ${Tp[1]}L${B[0]} ${B[1]}`);p.classList.remove('on')}}
+  }
+  if(any)vkick();
+}
+
+
+/* vase lyre: swipe and tap */
+const vptrs=new Map();
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+const side=(i,p)=>{const{T:Tp,d}=GM[i];return d[0]*(p.y-Tp[1])-d[1]*(p.x-Tp[0])};
+const proj=(i,x,y)=>{const{T:Tp,d,len}=GM[i];return((x-Tp[0])*d[0]+(y-Tp[1])*d[1])/len};
+svg.addEventListener('pointerdown',e=>{
+  e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}
+  ensureAudio();const p=toSvg(e),n=GM.length;
+  let bi=-1,bd=1e9;
+  GM.forEach((_,i)=>{const t=proj(i,p.x,p.y);if(t<-.12||t>1.12)return;const d=Math.abs(side(i,p));if(d<bd){bd=d;bi=i}});
+  let hit=-1;
+  if(bi>=0){const t=Math.min(1,Math.max(0,proj(bi,p.x,p.y)));const spc=n>1?(30*(1-t)+13*t)*8/(n-1):30;if(bd<=Math.max(spc*.55,12))hit=bi}
+  if(hit>=0){if(selMode)toggleSel(hit);if(S.tab==='cus'&&editIdx!==hit){editIdx=hit;renderCus();renderStrings()}pluck(hit,'p',.7)}
+  vptrs.set(e.pointerId,{x:p.x,y:p.y,t:e.timeStamp,last:hit,lt:e.timeStamp});
+});
+svg.addEventListener('pointermove',e=>{
+  const q=vptrs.get(e.pointerId);if(!q)return;
+  const p=toSvg(e),dt=Math.max(1,e.timeStamp-q.t),spd=Math.hypot(p.x-q.x,p.y-q.y)/dt;
+  const hits=[];
+  GM.forEach((_,i)=>{const s1=side(i,q),s2=side(i,p);
+    if((s1<0&&s2>=0)||(s1>0&&s2<=0)){const l=s1/(s1-s2),t=proj(i,q.x+(p.x-q.x)*l,q.y+(p.y-q.y)*l);if(t>-.12&&t<1.12)hits.push([l,i])}});
+  hits.sort((a,b)=>a[0]-b[0]);
+  for(const[,i]of hits){if(i===q.last&&e.timeStamp-q.lt<120)continue;pluck(i,'p',Math.min(1,Math.max(.3,.3+spd*.25)));q.last=i;q.lt=e.timeStamp}
+  q.x=p.x;q.y=p.y;q.t=e.timeStamp;
+});
+const vup=e=>vptrs.delete(e.pointerId);
+svg.addEventListener('pointerup',vup);svg.addEventListener('pointercancel',vup);
+
+/* ---------- sound ---------- */
+let ac=null,bus,master,wet,bufs=[],voices=[];const drones={};
+function stopVoice(i,tc){const v=voices[i];if(!v||!ac)return;const t=ac.currentTime,gp=v.g.gain;
+  if(gp.cancelAndHoldAtTime)gp.cancelAndHoldAtTime(t);else{gp.cancelScheduledValues(t);gp.setValueAtTime(gp.value,t)}
+  gp.setTargetAtTime(0,t,tc);try{v.src.stop(t+tc*10)}catch(e){}voices[i]=null}
+function resetAudioArrays(){for(let i=0;i<voices.length;i++)stopVoice(i,.02);bufs=[];voices=[];sizeArrays()}
+function makeIR(){
+  const sr=ac.sampleRate,len=Math.floor(sr*2.2),b=ac.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp+=.35*((Math.random()*2-1)-lp);d[i]=lp*Math.exp(-i/sr*3.2)*(i<sr*.01?i/(sr*.01):1)}}
+  return b;
+}
+function ensureAudio(){
+  if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();
+    master=ac.createGain();master.gain.value=S.vo;master.connect(ac.destination);
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(master);
+    bus=ac.createGain();
+    const pk1=ac.createBiquadFilter();pk1.type='peaking';pk1.frequency.value=210;pk1.Q.value=1.2;pk1.gain.value=4;
+    const pk2=ac.createBiquadFilter();pk2.type='peaking';pk2.frequency.value=520;pk2.Q.value=1.5;pk2.gain.value=2.5;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7200;
+    bus.connect(pk1);pk1.connect(pk2);pk2.connect(lp);lp.connect(comp);
+    const conv=ac.createConvolver();conv.buffer=makeIR();wet=ac.createGain();wet.gain.value=S.ro*.55;
+    lp.connect(conv);conv.connect(wet);wet.connect(comp);
+    const sil=ac.createBuffer(1,1,ac.sampleRate),ss=ac.createBufferSource();ss.buffer=sil;ss.connect(ac.destination);ss.start();
+    scheduleBuild();
+  }
+  if(ac.state!=='running')ac.resume();
+  return true;
+}
+/* plucked string (Karplus-Strong); 'p' = plectrum, 'f' = finger: darker, plucked further in */
+const keyOf=(i,kind)=>kind+freq(i).toFixed(4)+'|'+S.br+'|'+S.de+'|'+S.po;
+function makeKS(i,kind){
+  const fin=kind==='f',f=freq(i),sr=ac.sampleRate,br=fin?S.br*.3:S.br,s=0.5-0.42*br;
+  const Td=T60(i)*(fin?.85:1);
+  let N=Math.floor(sr/f-s);if(N<4)N=4;
+  const f0=sr/(N+s),rate=f/f0,gl=Math.pow(0.001,1/(f0*Td));
+  const len=Math.ceil(sr*Math.min(Td*1.15+.3,10)),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0);
+  const ex=new Float32Array(N),a=.12+.88*br;let lp=0;
+  for(let j=0;j<N;j++){lp+=a*((Math.random()*2-1)-lp);ex[j]=lp}
+  const P=Math.max(1,Math.round((fin?.27:S.po)*N));let mean=0;
+  const e2=new Float32Array(N);for(let j=0;j<N;j++){e2[j]=ex[j]-ex[(j-P+N)%N];mean+=e2[j]}mean/=N;
+  let mx=0;for(let j=0;j<N;j++){e2[j]-=mean;mx=Math.max(mx,Math.abs(e2[j]))}
+  for(let j=0;j<N;j++)d[j]=e2[j]/(mx||1);
+  for(let j=N;j<len;j++){const x2=j-N-1>=0?d[j-N-1]:0;d[j]=gl*((1-s)*d[j-N]+s*x2)}
+  const fl=Math.floor(sr*.25);for(let j=0;j<fl&&j<len;j++)d[len-1-j]*=j/fl;
+  return{b,rate,k:keyOf(i,kind)};
+}
+function getBuf(i,kind){const o=bufs[i]||(bufs[i]={});if(!o[kind]||o[kind].k!==keyOf(i,kind))o[kind]=makeKS(i,kind);return o[kind]}
+let bt=0;
+function scheduleBuild(){clearTimeout(bt);if(!ac)return;bt=setTimeout(()=>{T.strings.forEach((_,i)=>{getBuf(i,'p');getBuf(i,'f')})},150)}
+function pluck(i,kind,vel,delay,force){
+  if(i<0||i>=n_()||!ensureAudio())return;
+  const t=ac.currentTime+(delay||0),B=getBuf(i,kind),n=n_();
+  const src=ac.createBufferSource();src.buffer=B.b;src.playbackRate.value=B.rate;
+  const g=ac.createGain();src.connect(g);
+  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=n>1?-.25+.5*(S.lt?i:n-1-i)/(n-1):0;g.connect(p);p.connect(bus)}else g.connect(bus);
+  const v=vel*(kind==='p'?.42:.5);
+  if(!force&&isDamped(i)){g.gain.setValueAtTime(v*.12,t);g.gain.setTargetAtTime(0,t+.003,.01);src.start(t);src.stop(t+.15);amp[i]=Math.max(amp[i],vel*.2);if(paths.length){vamp[i]=Math.max(vamp[i],.05);vkick()}return}
+  stopVoice(i,.006);
+  g.gain.setValueAtTime(v,t);src.start(t);
+  const voice={src,g};voices[i]=voice;src.onended=()=>{if(voices[i]===voice)voices[i]=null};
+  amp[i]=Math.max(amp[i],vel);hideStart();if(paths.length){vamp[i]=Math.max(vamp[i],.4+vel*.6);vkick()}
+  last.push(i);if(last.length>2)last.shift();showRead();
+}
+function setDamp(i,on){if(on){damp[i]++;stopVoice(i,.02)}else damp[i]=Math.max(0,damp[i]-1)}
+function dampAll(){for(let i=0;i<voices.length;i++)stopVoice(i,.04);amp=amp.map(a=>Math.min(a,.05))}
+function hold(i){if(!ensureAudio())return;const t=ac.currentTime;
+  if(drones[i]){const d=drones[i];d.g.gain.setTargetAtTime(0,t,.06);d.o.forEach(o=>o.stop(t+.5));delete drones[i];return}
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.1);g.connect(master);
+  const o=[1,2,3,4,5].map(k=>{const x=ac.createOscillator(),q=ac.createGain();x.frequency.value=freq(i)*k;q.gain.value=.1/k**1.3;x.connect(q).connect(g);x.start(t);return x});
+  drones[i]={g,o}}
+function stopAll(){Object.keys(drones).forEach(k=>hold(+k))}
+function retune(){if(!ac)return;Object.keys(drones).forEach(k=>{const i=+k;if(i>=n_()){hold(i);return}drones[i].o.forEach((o,j)=>o.frequency.setTargetAtTime(freq(i)*(j+1),ac.currentTime,.03))})}
+
+function showRead(){
+  if(!last.length)return;
+  const b=last[last.length-1];
+  if(last.length<2){$('#rd1').textContent=`${b+1} · ${lbl(eff(b))}`;$('#rd2').textContent=nf1.format(freq(b))+' Hz';return}
+  const a=last[0];
+  $('#rd1').textContent=`${lbl(eff(a))} → ${lbl(eff(b))}`;
+  $('#rd2').textContent=a===b?'The same string':ivText(eff(b)-eff(a));
+}
+
+/* ---------- hands and keys ---------- */
+const ptrs=new Map();
+function pos(e){const r=cv.getBoundingClientRect();let x=e.clientX-r.left;if(mir())x=CW-x;return[x,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{
+  if(!GE)return;e.preventDefault();ensureAudio();hideStart();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const[x,y]=pos(e),now=performance.now();
+  const p={zone:x<GE.split?'L':'R',x,y,x0:x,y0:y,t0:now,tl:now,moved:0,s:-1};
+  if(p.zone==='L'){p.s=nearest(y);if(p.s>=0)setDamp(p.s,true)}
+  ptrs.set(e.pointerId,p);
+});
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p||!GE)return;
+  const[x,y]=pos(e),now=performance.now();
+  p.moved=Math.max(p.moved,Math.hypot(x-p.x0,y-p.y0));
+  if(p.zone==='R'){
+    const crossed=[];GE.ys.forEach((sy,i)=>{if((p.y-sy)*(y-sy)<0)crossed.push(i)});
+    if(crossed.length){
+      crossed.sort((a,b)=>y>p.y?GE.ys[a]-GE.ys[b]:GE.ys[b]-GE.ys[a]);
+      const speed=Math.abs(y-p.y)/Math.max(4,now-p.tl),vel=Math.min(1,Math.max(.3,.3+speed*.35));
+      crossed.forEach((i,k)=>pluck(i,'p',vel,k*.007));
+    }
+  }else{
+    /* a held finger stays on its string all the way to the next one */
+    const nn=(p.s>=0&&Math.abs(y-GE.ys[p.s])<GE.gap*.95)?p.s:nearest(y);
+    if(nn!==p.s){if(p.s>=0)setDamp(p.s,false);p.s=nn;if(nn>=0)setDamp(nn,true)}
+  }
+  p.x=x;p.y=y;p.tl=now;
+});
+function endPtr(e){
+  const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
+  const quick=e.type==='pointerup'&&performance.now()-p.t0<250&&p.moved<10;
+  if(p.zone==='L'&&p.s>=0)setDamp(p.s,false);
+  if(!quick)return;
+  const s=p.zone==='L'?p.s:nearest(p.y0);if(s<0)return;
+  if(selMode)toggleSel(s);
+  if(S.tab==='cus'&&editIdx!==s){editIdx=s;renderCus();renderStrings()}
+  if(p.zone==='L')pluck(s,'f',.75);else pluck(s,'p',.6);
+}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '&&e.target.closest('button'))return;
+  const k=e.key.toLowerCase(),d='123456789'.indexOf(k),l='asdfghjkl'.indexOf(k);
+  if(d>=0){if(d<n_()&&!e.repeat){keyDamp[d]=true;stopVoice(d,.02)}e.preventDefault();return}
+  if(l>=0&&l<n_()){if(!e.repeat)pluck(l,'p',.75);e.preventDefault();return}
+  if(k===' '){dampAll();e.preventDefault()}
+});
+document.addEventListener('keyup',e=>{const d='123456789'.indexOf(e.key);if(d>=0&&d<keyDamp.length)keyDamp[d]=false});
+addEventListener('blur',()=>keyDamp.fill(false));
+
+/* ---------- selection ---------- */
+function toggleSel(i){const k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else sel.push(i);selVase();renderCombo()}
+function selVase(){halos.forEach((h,j)=>{if(!h.classList.contains('mic'))h.style.display=sel.includes(j)?'':'none'});labs.forEach((t,j)=>{if(t)t.classList.toggle('sel',sel.includes(j))})}
+function renderCombo(){
+  const el=$('#combo');
+  if(sel.length<2){el.textContent=sel.length?'Select at least one more string.':'Turn on Select notes and tap two or more strings to see the intervals between them.';return}
+  const s=[...sel].sort((a,b)=>eff(a)-eff(b)),lo=eff(s[0]);
+  let h='<div class="scroll"><table><thead><tr><th>Str</th><th>Note</th><th>From previous</th><th>From lowest</th></tr></thead><tbody>';
+  s.forEach((i,k)=>{h+=`<tr><td>${i+1}</td><td class="n">${esc(lbl(eff(i)))}</td><td>${k?esc(ivText(eff(i)-eff(s[k-1]))):''}</td><td>${k?esc(ivText(eff(i)-lo)):''}</td></tr>`});
+  el.innerHTML=h+'</tbody></table></div>';
+}
+const press=(b,v)=>b.setAttribute('aria-pressed',v);
+$('#bSel').addEventListener('click',e=>{selMode=!selMode;press(e.currentTarget,selMode)});
+$('#bMute').addEventListener('click',e=>{muteUnsel=!muteUnsel;press(e.currentTarget,muteUnsel);if(muteUnsel)T.strings.forEach((_,i)=>{if(isDamped(i))stopVoice(i,.02)})});
+$('#bClr').addEventListener('click',()=>{sel=[];selVase();renderCombo()});
+$('#bChord').addEventListener('click',()=>{[...sel].sort((a,b)=>eff(a)-eff(b)).forEach(i=>pluck(i,'p',.7,0,true))});
+const seq=(list,ms)=>{ensureAudio();list.forEach((i,k)=>setTimeout(()=>pluck(i,'p',.72,0,true),k*ms))};
+$('#bArp').addEventListener('click',()=>seq([...sel].sort((a,b)=>eff(a)-eff(b)),150));
+const byPitch=()=>T.strings.map((_,i)=>i).sort((a,b)=>eff(a)-eff(b));
+$('#bUp').addEventListener('click',()=>seq(byPitch(),300));
+$('#bDn').addEventListener('click',()=>seq(byPitch().reverse(),300));
+$('#bDamp').addEventListener('click',dampAll);
+
+/* ---------- microphone tuner ---------- */
+let stream,an,buf,mraf,mlast=0,hist=[],quiet=0,micSrc=null;
+const msg=t=>$('#msg').textContent=t;
+async function mic(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;cancelAnimationFrame(mraf);if(micSrc){try{micSrc.src.disconnect();micSrc.z.disconnect()}catch(e){}micSrc=null}$('#micBtn').textContent='Start microphone';document.body.classList.remove('live');show(null,true);return}
+  /* start the sound engine inside the tap itself: after the permission prompt the tap no longer counts, and the browser may keep the sound engine paused */
+  ensureAudio();
+  const blocked='The microphone is blocked here. Pages shown inside another app often cannot use it: open the page directly in Chrome or Safari and allow the microphone. You can also tune by ear against the Hold tones, or use the text from Copy as text in a chromatic tuner with A4 = '+S.a4+' Hz.';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg(blocked);return}
+  msg('Starting the microphone…');
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){const n=e&&e.name;
+    msg(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError'?blocked+' If you said no earlier, allow the microphone for this page in the browser\'s site settings.'
+      :n==='NotFoundError'||n==='DevicesNotFoundError'?'No microphone was found.'
+      :n==='NotReadableError'||n==='TrackStartError'?'The microphone is busy in another app. Close that app and try again.'
+      :'The microphone could not start ('+(n||e)+').');return}
+  try{
+    stream=st;
+    if(ac.state!=='running'){try{await ac.resume()}catch(e){}}
+    const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;src.connect(an);
+    /* a silent path to the output keeps the analyser running in every browser */
+    const z=ac.createGain();z.gain.value=0;an.connect(z);z.connect(ac.destination);micSrc={src,z};
+    buf=new Float32Array(an.fftSize);hist=[];quiet=0;
+    $('#micBtn').textContent='Stop microphone';document.body.classList.add('live');
+    msg(ac.state==='running'?'':'Tap anywhere on the page to wake the sound if the needle does not move.');loop();
+  }catch(e){st.getTracks().forEach(t=>t.stop());stream=null;msg('The microphone started but could not be read ('+((e&&e.message)||e)+').')}
+}
+document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume().then(()=>{if(stream&&ac.state==='running')msg('')}).catch(()=>{})},true);
+function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1300),maxT=Math.min(N-1,Math.floor(sr/50)),d=new Float32Array(maxT+2);
+  for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
+  let run=0;d[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+  let T0=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.12){while(t<maxT&&d[t+1]<d[t])t++;T0=t;break}}
+  if(T0<1)return 0;const x=d[T0-1],y=d[T0],z=d[T0+1],den=x-2*y+z,p=den?(x-z)/(2*den):0;return sr/(T0+p)}
+function loop(){mraf=requestAnimationFrame(loop);const now=performance.now();if(now-mlast<45)return;mlast=now;
+  an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+  if(r<.004){if(++quiet>20)show(null);return}
+  const f=yin(buf,ac.sampleRate);if(!f||f<45||f>1400)return;quiet=0;
+  hist.push(f);if(hist.length>5)hist.shift();show([...hist].sort((a,b)=>a-b)[hist.length>>1])}
+function micMark(i,good){micI=i;micGood=!!good;
+  if(vmic>=0&&paths[vmic]){paths[vmic].forEach(p=>p.classList.remove('mic','good'));const h=halos[vmic];if(h){h.classList.remove('mic','good');h.style.display=sel.includes(vmic)?'':'none'}}
+  vmic=i;if(i>=0&&paths[i]){paths[i].forEach(p=>{p.classList.add('mic');p.classList.toggle('good',!!good)});if(role(i)==='me'&&halos[i]){const h=halos[i];h.classList.add('mic');h.classList.toggle('good',!!good);h.style.display=''}}}
+function show(f,reset){
+  document.querySelectorAll('#strings li').forEach(l=>l.classList.remove('hit','good'));
+  if(!f){micMark(-1);$('#mk').style.opacity=.25;if(reset){$('#rNote').textContent='–';$('#rDev').textContent='';$('#rHz').textContent='Start the microphone to tune a real lyre';$('#tuner').classList.remove('good')}return}
+  let best=null;T.strings.forEach((s,i)=>{if(lock!==null&&lock!==i)return;[-1,0,1].forEach(k=>{const c=1200*Math.log2(f/(s.f*2**k));if(!best||Math.abs(c)<Math.abs(best.c))best={i,k,c}})});
+  if(!best)return;const s=T.strings[best.i],good=Math.abs(best.c)<=2;
+  $('#rNote').textContent=(best.i+1)+' · '+s.name+s.oct;$('#rDev').textContent=fmt(best.c)+' c';
+  $('#rHz').textContent=f.toFixed(2)+' Hz'+(best.k?' (octave '+(best.k>0?'up':'down')+')':'')+' · target '+s.f.toFixed(2)+' Hz';
+  $('#mk').style.left=(50+Math.max(-50,Math.min(50,best.c)))+'%';$('#mk').style.opacity=1;
+  $('#tuner').classList.toggle('good',good);
+  const li=document.querySelector(`#strings li[data-i="${best.i}"]`);if(li){li.classList.add('hit');li.classList.toggle('good',good)}
+  micMark(best.i,good);
+}
+
+/* ---------- controls ---------- */
+const gopts=(()=>{let h='',w='';GEN.forEach(g=>{if(g.who!==w){if(w)h+='</optgroup>';w=g.who;h+=`<optgroup label="${w}">`}h+=`<option value="${g.id}">${g.name}</option>`});return h+'</optgroup>'})();
+$('#bA').innerHTML=gopts;$('#bB').innerHTML=gopts;
+$('#ancN').innerHTML=PC.map((p,i)=>`<option value="${i}">${PCN[i]}</option>`).join('');
+$('#ancO').innerHTML=[1,2,3,4,5].map(o=>`<option value="${o}">${o}</option>`).join('');
+
+const cusFrom=tab=>{const t=tuning(tab);S.cus=t.strings.map(s=>Math.round(s.c*100)/100);S.cusName=t.title};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.tab===S.tab)return;
+  if(b.dataset.tab==='own'&&S.tab==='pt'){const p=PTM[S.pt];S.own={sp:SPN[T.h]||p.sp,a:p.a,b:p.b}}
+  if(b.dataset.tab==='cus'){S.prev=S.tab;if(!S.cus)cusFrom(S.prev);editIdx=0}
+  S.tab=b.dataset.tab;update(true)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)S.pt=b.dataset.p;if(b.dataset.q)S.aq=b.dataset.q;update(true)});
+$('#win').addEventListener('change',e=>{S.win[S.pt]=+e.target.value;update(true)});
+['bSp','bA','bB'].forEach((id,k)=>$('#'+id).addEventListener('change',e=>{S.own[['sp','a','b'][k]]=e.target.value;update(true)}));
+$('#a4').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=380&&v<=480){S.a4=v;update()}else e.target.value=S.a4});
+$('#ancS').addEventListener('change',e=>{const v=e.target.value,an=S.anc[S.tab];
+  if(v==='auto')an.s='auto';else{const k=+v,s=T.strings[k-1];an.s=k;if(s){an.n=((s.r%12)+12)%12;an.o=Math.max(1,Math.min(5,s.oct))}}update()});
+$('#ancN').addEventListener('change',e=>{S.anc[S.tab].n=+e.target.value;update()});
+$('#ancO').addEventListener('change',e=>{S.anc[S.tab].o=+e.target.value;update()});
+$('#low').addEventListener('change',e=>{S.low=e.target.value;update()});
+$('#strings').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play){const i=+b.dataset.play;if(S.tab==='cus'){editIdx=i;renderCus();renderStrings()}pluck(i,.75,true)}
+  if(b.dataset.hold){const i=+b.dataset.hold;hold(i);b.classList.toggle('on',!!drones[i])}
+  if(b.dataset.lock){const i=+b.dataset.lock;lock=lock===i?null:i;document.querySelectorAll('.bd').forEach(x=>x.classList.toggle('lock',+x.dataset.lock===lock))}});
+$('#micBtn').addEventListener('click',mic);
+$('#allOff').addEventListener('click',()=>{stopAll();dampAll();document.querySelectorAll('[data-hold]').forEach(b=>b.classList.remove('on'))});
+$('#copy').addEventListener('click',async()=>{const t=T.title+': '+toText(false)+' (A4 = '+S.a4+' Hz)';
+  try{await navigator.clipboard.writeText(t);msg('Copied: '+t)}catch(e){const c=$('#copybox');c.hidden=false;c.value=t;c.select();msg('Select and copy the text below.')}});
+
+/* sound and view settings */
+const SL=[['sBr','br','vBr',v=>v<.33?'dark':v<.66?'medium':'bright'],['sDe','de','vDe',v=>nf1.format(v)+' s'],['sPo','po','vPo',v=>Math.round(v*100)+' % in'],['sRo','ro','vRo',v=>Math.round(v*100)+' %'],['sVo','vo','vVo',v=>Math.round(v*100)+' %']];
+SL.forEach(([id,k,o,f])=>{const el=$('#'+id);el.value=S[k];$('#'+o).textContent='· '+f(S[k]);
+  el.addEventListener('input',()=>{S[k]=+el.value;$('#'+o).textContent='· '+f(S[k]);
+    if(ac){if(k==='vo')master.gain.value=S.vo;if(k==='ro')wet.gain.value=S.ro*.55}
+    if(k==='br'||k==='de'||k==='po')scheduleBuild();save()})});
+$('#lb').value=String(S.lb);$('#lb').addEventListener('change',e=>{S.lb=+e.target.value;drawVase();save()});
+$('#mkS').value=String(S.mk);$('#mkS').addEventListener('change',e=>{S.mk=+e.target.value;renderStrings();drawVase();save()});
+$('#lt').value=String(S.lt);$('#lt').addEventListener('change',e=>{S.lt=+e.target.value;drawLyre();save()});
+function handText(){const[a,b]=S.hand==='R'?['right','left']:['left','right'];
+  $('#lgSide').textContent=S.view==='vase'?'· lyre after a red-figure vase painting · swipe to strum, tap to pluck':`· ${a} side: damp, or tap to pluck with a finger · ${b} side: plectrum`;
+  $('#startHow').textContent=`${cap(a)} side: hold a string to damp it; a quick tap plucks it with the finger. ${cap(b)} side: drag the plectrum across the strings. On a computer, hold 1–9 to damp. On iPhone, turn off silent mode.`}
+$('#hand').value=S.hand;$('#hand').addEventListener('change',e=>{S.hand=e.target.value;handText();save()});
+$('#zm').value=S.zm;$('#zmO').textContent=nf1.format(+S.zm)+'×';$('#zm').addEventListener('input',e=>{S.zm=+e.target.value;$('#zmO').textContent=nf1.format(S.zm)+'×';drawVase();save()});
+$('#lean').value=S.lean;$('#lean').addEventListener('change',e=>{S.lean=e.target.value;drawVase();save()});
+$('#ori').value=S.ori;$('#ori').addEventListener('change',e=>{S.ori=e.target.value;drawVase();save()});
+function setView(v){S.view=v==='vase'?'vase':'lyra';const vs=S.view==='vase';
+  $('#vasebox').hidden=!vs;$('#lyrebox').hidden=vs;$('#vsVase').hidden=!vs;$('#vsLyra').hidden=vs;
+  document.querySelectorAll('.vsw .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+  if(!vs){gS.textContent='';$('#zdots').textContent='';paths=[];halos=[];labs=[];vmic=-1}
+  handText();drawLyre();save()}
+document.querySelector('.vsw').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view!==S.view)setView(b.dataset.view)});
+setView(S.view);
+
+/* custom tuning */
+const tmsg=t=>{$('#txMsg').textContent=t;clearTimeout(tmsg.t);tmsg.t=setTimeout(()=>{$('#txMsg').textContent=''},2600)};
+function edited(){if(S.cusName&&!/, edited$/.test(S.cusName))S.cusName+=', edited'}
+function parseTok(tok,prevK){
+  const m=tok.match(/^([A-Ha-h])([#♯b♭]?)(-?\d)?(?:([+\-−])(\d+(?:[.,]\d+)?))?$/);if(!m)return null;
+  const L=m[1].toLowerCase(),base={c:0,d:2,e:4,f:5,g:7,a:9,b:11,h:11}[L];
+  const pc=base+(m[2]==='#'||m[2]==='♯'?1:m[2]?-1:0);
+  const dev=m[5]?parseFloat(m[5].replace(',','.'))*(m[4]==='+'?1:-1):0;
+  let K;if(m[3]!==undefined)K=+m[3]*12+pc;else if(prevK==null)K=36+pc;else K=pc+12*(Math.floor((prevK-pc)/12)+1);
+  return{K,c:(K-57)*100+dev};
+}
+$('#edS').addEventListener('change',e=>{editIdx=+e.target.value;renderCus();renderStrings();pluck(editIdx,.7,true)});
+$('#edBtns').innerHTML=[-100,-10,-1,1,10,100].map(d=>`<button class="btn" data-d="${d}">${d>0?'+':'−'}${Math.abs(d)} c</button>`).join('');
+$('#edBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cus[editIdx]+=+b.dataset.d;edited();update();pluck(editIdx,.7,true)});
+$('#edNoteGo').addEventListener('click',()=>{const prev=editIdx?Math.round(S.cus[editIdx-1]/100)+57-1:null;const r=parseTok($('#edNote').value.trim(),prev);
+  if(!r){$('#edNote').value='';$('#edNote').placeholder='Could not read the note';return}S.cus[editIdx]=r.c;$('#edNote').value='';edited();update();pluck(editIdx,.7,true)});
+$('#edRatGo').addEventListener('click',()=>{const m=$('#edRat').value.trim().match(/^(\d+(?:[.,]\d+)?)\s*[\/:]\s*(\d+(?:[.,]\d+)?)$/);if(!m){$('#edRat').value='';$('#edRat').placeholder='e.g. 3/2';return}
+  const p=parseFloat(m[1].replace(',','.')),q=parseFloat(m[2].replace(',','.'));if(!(p>0&&q>0))return;
+  const j=+$('#edRef').value;S.cus[editIdx]=S.cus[j]+L2(p/q);edited();update();last=[j];pluck(editIdx,.7,true)});
+function octIdx(fromTop){const s=S.cus,n=s.length;
+  if(fromTop){for(let j=n-2;j>=0;j--)if(Math.abs(s[n-1]-s[j]-1200)<60)return j}
+  else{for(let j=1;j<n;j++)if(Math.abs(s[j]-s[0]-1200)<60)return j}
+  return -1}
+$('#addLo').addEventListener('click',()=>{if(S.cus.length>=12)return;const j=octIdx(false);S.cus.unshift(j>0?S.cus[j-1]-1200:S.cus[0]-200);sel=sel.map(x=>x+1);editIdx=0;edited();update()});
+$('#addHi').addEventListener('click',()=>{if(S.cus.length>=12)return;const j=octIdx(true),n=S.cus.length;S.cus.push(j>=0&&j+1<n?S.cus[j+1]+1200:S.cus[n-1]+200);editIdx=S.cus.length-1;edited();update()});
+$('#rmLo').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.shift();sel=sel.filter(x=>x>0).map(x=>x-1);editIdx=Math.max(0,editIdx-1);edited();update()});
+$('#rmHi').addEventListener('click',()=>{if(S.cus.length<=3)return;S.cus.pop();edited();update()});
+$('#cFrom').addEventListener('click',()=>{cusFrom(S.prev);editIdx=0;update(true);tmsg('Started again')});
+$('#txCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#txt').value);tmsg('Copied')}catch(e){$('#txt').select();tmsg('Selected – copy it yourself')}});
+$('#txUse').addEventListener('click',()=>{
+  let v=$('#txt').value.trim(),name='';const ci=v.lastIndexOf(':');if(ci>=0){name=v.slice(0,ci).trim();v=v.slice(ci+1)}
+  v=v.replace(/\(A4[^)]*\)/i,'');
+  const toks=v.split(/[\s,;|]+/).filter(Boolean),out=[];let prev=null;
+  for(const t of toks){const r=parseTok(t,prev);if(!r){tmsg('Could not read: '+t);return}out.push(Math.round(r.c*100)/100);prev=r.K}
+  if(out.length<2||out.length>12){tmsg('Give 2–12 notes');return}
+  S.cus=out;S.cusName=name;editIdx=0;$('#txt').blur();update(true);tmsg('Using the text');
+});
+$('#svGo').addEventListener('click',()=>{const name=$('#svName').value.trim()||S.cusName||('Tuning '+(saved.length+1));
+  const k=saved.findIndex(x=>x.name===name),it={name,strings:S.cus.slice()};if(k>=0)saved[k]=it;else saved.push(it);
+  storeSaved();S.cusName=name;$('#svName').value='';update();tmsg('Saved')});
+$('#svLoad').addEventListener('click',()=>{const s=saved[+$('#svSel').value];if(!s)return;S.cus=s.strings.slice();S.cusName=s.name;editIdx=0;update(true);tmsg('Loaded')});
+$('#svDel').addEventListener('click',()=>{const k=+$('#svSel').value;if(!saved[k])return;const nm=saved[k].name;saved.splice(k,1);storeSaved();renderCus();tmsg('Deleted '+nm)});
+
+sizeArrays();
+update();
+requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
