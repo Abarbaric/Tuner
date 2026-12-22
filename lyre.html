@@ -79,7 +79,7 @@ input[type=range]{width:100%;accent-color:var(--band);min-height:32px}
   </div>
   <div id="songbox" hidden>
     <div class="cbox">
-      <p class="hint" style="font-size:15.5px;color:inherit">Ancient Greek melodies ride along the strings towards the yoke. Play each note in the half nearest the yoke and you win a point: press it, or strike its string with the plectrum on the other half. Hold a string near the yoke to damp it.</p>
+      <p class="hint" style="font-size:15.5px;color:inherit">Ancient Greek melodies ride along the strings. Play each note once it is in the lit half and you win a point: press it, or strike its string with the plectrum in the dark half. Hold a string in the lit half to damp it.</p>
       <label class="f">Piece<select id="gPiece"></select></label>
       <div class="opts">
         <label class="f">Speed<select id="gSp"></select></label>
@@ -368,7 +368,7 @@ td.n{font-weight:700;font-size:16px}
       <li>Play it like a real lyre, from below. In the upper half the fingers damp: hold a string to stop it sounding, or tap it quickly to pluck it with the finger, which sounds softer than the plectrum. In the lower half, drag across the strings to strum with the plectrum, or tap one string to pluck it. The faster the stroke, the louder. Strum while holding strings, and only the free ones sound.</li>
       <li>With Select notes on, a tap also marks the string. Damp unselected then keeps all the other strings damped, like a held grip, so a strum sounds only the marked ones. Selected notes shows the intervals between the marked strings.</li>
       <li>On a computer, hold the keys 1–9 to damp strings 1–9, press A S D F G H J K L to pluck them, and press the space bar to damp everything.</li><li>The buttons above the lyre switch between the upright strings with damping and the lyre drawn after a red-figure vase painting, which is tilted and can be zoomed. On the vase lyre, swipe across the strings to strum and tap to pluck. Under View you can choose the side of the lowest string, the lean and the zoom.</li>
-      <li>Play along turns the lyre into a game with surviving ancient Greek music. The strings are tuned for the piece and lie horizontally, with the yoke on the left; under Strings you can set them upright instead. The notes ride along the strings towards the yoke, and the tail behind a note shows how long it lasts. A note wins a point if it is played while it is in the half of the screen nearest the yoke; the yoke marks the exact beat. In that half the fingers work: press a note to play it, hold a string to damp it, or tap a string to pluck it. The other half is for the plectrum: stroke across the strings, or tap one. A damped string wins nothing, and one stroke across several strings wins one note, the one nearest the yoke. On a computer, hold 1–9 to damp, press A S D F G H J K L to pluck, and press the space bar to pause. Listen first plays the piece for you. With the microphone on, you can play it on a real lyre instead: tune it first with the tuner, which follows the tuning of the piece.</li>
+      <li>Play along turns the lyre into a game with surviving ancient Greek music. The strings are tuned for the piece and lie horizontally; under Strings you can set them upright instead. The notes ride along the strings from the dark half of the screen into the lit half, and the tail behind a note shows how long it lasts. A note wins a point if it is played while it is lit. In the lit half the fingers work: press a note to play it, hold a string to damp it, or tap a string to pluck it. The dark half is for the plectrum: stroke across the strings, or tap one. A damped string wins nothing, and one stroke across several strings wins one note. On a computer, hold 1–9 to damp, press A S D F G H J K L to pluck, and press the space bar to pause. Listen first plays the piece for you. With the microphone on, you can play it on a real lyre instead: tune it first with the tuner, which follows the tuning of the piece.</li>
       <li>The readout above the buttons shows the last two notes played, the interval between them in cents, and the nearest pure ratio within 3 cents.</li>
     </ul>
   </div>
@@ -742,12 +742,12 @@ function draw(now){
 }
 const sl_=i=>sel.includes(i);
 
-/* ---------- play along: the notes of a piece ride along the strings towards the yoke; play them in the half nearest the yoke ---------- */
-const CHR=.46,VIS=6.2; /* seconds per chronos at 100 %; about how many chronoi are seen before the yoke */
+/* ---------- play along: the notes of a piece ride along the strings into the lit half of the screen; play them there ---------- */
+const CHR=.46; /* seconds per chronos at 100 % */
 const SPEEDS=[.5,.6,.75,.9,1,1.15,1.3],HUD=58;
 let game=null,wl=null,best={};
 try{const b=JSON.parse(localStorage.getItem(KEY+'.best')||'{}');if(b&&typeof b==='object')best=b}catch(e){}
-const stg=document.createElement('canvas'),yok=document.createElement('canvas'),spr=new Map();
+const stg=document.createElement('canvas'),spr=new Map();
 const outLat=()=>Math.min(.35,ac?(ac.outputLatency||ac.baseLatency||0):0);
 const posAt=ts=>game.pos+(ts-game.last)/1000*game.cps;
 function parseSong(q){let t=0,line=0;const notes=[],gaps=[],lines=[0];
@@ -759,13 +759,12 @@ const wake=async on=>{try{if(on){if(!wl&&navigator.wakeLock){wl=await navigator.
 const TOPWIN=(()=>{try{return window.top===window}catch(e){return false}})();
 const freeHands=()=>{ptrs.clear();damp.fill(0);keyDamp.fill(false)};
 
-/* The stage has one geometry for both ways of laying the strings: u runs along the strings from the yoke end, v across them.
+/* The stage has one geometry for both ways of laying the strings: u runs along the strings, v across them. The half with the smaller u is lit.
    Horizontal strings: u = x, v = y. Upright strings: u = y, v = x. */
 function stageGeom(){const n=n_(),hor=S.gor!=='v',L=hor?CW:CH,F0=hor?HUD:0,F=(hor?CH:CW)-F0;
   const gap=n>1?Math.min(hor?F/n:F*.84/(n-1),hor?92:80):0,v0=F0+(F-gap*(n-1))/2,fs=Math.round(Math.max(13,Math.min(18,gap*.4)));
-  const u0=hor?Math.round(fs*3):HUD+fs*2+12;let r=Math.max(10,Math.min(hor?21:24,gap*.42));
-  const uy=Math.max(Math.round(L/3),u0+r+4),ppc=Math.max(hor?60:40,(L-uy)/VIS);r=Math.max(9,Math.min(r,ppc*.42));
-  return{hor,L,gap,fs,u0,uy,ppc,r,vis:(L-uy)/ppc,half:L/2,F0,F1:F0+F,yh:Math.max(26,r*1.65),eye:r*.56,vs:T.strings.map((_,i)=>v0+gap*(S.lt?i:n-1-i))}}
+  const u0=hor?Math.round(fs*3):HUD+fs*2+12;const half=L/2,ppc=Math.max(hor?60:40,Math.min(120,half/4.6)),r=Math.max(9,Math.min(hor?21:24,gap*.42,ppc*.42));
+  return{hor,L,gap,fs,u0,ppc,r,vis:half/ppc,half,F0,F1:F0+F,vs:T.strings.map((_,i)=>v0+gap*(S.lt?i:n-1-i))}}
 
 /* demo: the piece plays itself, without points */
 function gOpen(demo){
@@ -773,11 +772,11 @@ function gOpen(demo){
   const g=song(),back=game?game.back:{view:S.view,y:scrollY},again=!!game;
   hideStart();stopAll();dampAll();document.querySelectorAll('[data-hold]').forEach(b=>b.classList.remove('on'));
   selMode=muteUnsel=false;press($('#bSel'),false);press($('#bMute'),false);sel=[];renderCombo();freeHands();
-  game={g,...parseSong(g.seq),state:'wait',back,cps:S.gsp/CHR,pos:0,last:0,k:0,from:0,pts:0,off:stream?.11:0,fx:[],peg:new Array(n_()).fill(-1e9),jump:null,tip:0,demo:!!demo};
+  game={g,...parseSong(g.seq),state:'wait',back,cps:S.gsp/CHR,pos:0,last:0,k:0,from:0,pts:0,fx:[],fin:0,jump:null,tip:0,demo:!!demo};
   if(S.view==='vase')setView('lyra');
   document.documentElement.classList.add('playing');$('#lyrebox').classList.add('play');
   $('#hud').hidden=false;$('#gCard').hidden=true;$('#gTtl').textContent=g.t;
-  $('#gTip').textContent=stream?'Pluck each note as it reaches the yoke':S.gor==='v'?'Play each note when it is in the upper half of the screen':'Play each note when it is in the left half of the screen';$('#gTip').classList.toggle('off',game.demo);
+  $('#gTip').textContent='Play each note once it is lit';$('#gTip').classList.toggle('off',game.demo);
   if(document.activeElement)document.activeElement.blur();
   fit();gSeek(0);
   if(!again&&TOPWIN)try{history.pushState({play:1},'','#play')}catch(e){}
@@ -793,7 +792,7 @@ function gClose(pop){
   if(pop!==true&&TOPWIN&&history.state&&history.state.play)history.back();
 }
 function gSeek(t){const g=game;let k=g.notes.findIndex(n=>n.t>=t-.01);if(k<0)k=g.notes.length-1;
-  g.from=g.k=k;g.notes.forEach((n,j)=>{n.done=j<k?3:0;n.sch=j<k});g.pts=0;g.fx=[];
+  g.from=g.k=k;g.notes.forEach((n,j)=>{n.done=j<k?3:0;n.sch=j<k});g.pts=g.fin=0;g.fx=[];
   g.pos=g.notes[k].t-GE.vis-1.4;g.last=performance.now();gHud()}
 function gHud(){const g=game;$('#gPts').hidden=g.demo;$('#gPts').textContent=g.pts;$('#gOf').textContent=g.demo?'Listening':`of ${g.notes.length-g.from} points`}
 function gCard(title,sub,main,paused){
@@ -816,38 +815,37 @@ function gGoOn(){const g=game;if(!g)return;
   g.last=performance.now();g.state='run';if(ac&&ac.state!=='running')ac.resume()}
 function gNext(){const k=SONGS.findIndex(s=>s.id===S.song);S.song=SONGS[(k+1)%SONGS.length].id;const d=game.demo;game.state='wait';update(true);gOpen(d)}
 
-/* only when listening: the piece's own tone, timed so that it is heard as the note reaches the yoke */
+/* only when listening: the piece's own tone, timed so that it is heard as the note enters the light */
 function guide(n,s){const i=n.i,t=ac.currentTime+Math.max(.004,s-outLat()),B=getBuf(i,'f'),o=voices[i];
   if(o){o.g.gain.setTargetAtTime(0,t,.006);try{o.src.stop(t+.08)}catch(e){}}
   const src=ac.createBufferSource(),g=ac.createGain();src.buffer=B.b;src.playbackRate.value=B.rate;g.gain.setValueAtTime(.4,t);src.connect(g);g.connect(bus);src.start(t);
   const v={src,g};voices[i]=v;src.onended=()=>{if(voices[i]===v)voices[i]=null}}
 
-/* a note counts while it is in the half of the screen nearest the yoke, until it leaves the strings */
-const line=()=>GE.half+GE.r*.6;
-const noteU=(n,p)=>GE.uy+(n.t-p)*GE.ppc;
-/* the note that a pluck of string i takes: the one nearest the finger (u) or, without a finger there, nearest the yoke */
+/* a note counts from when it touches the lit half of the screen until it leaves the strings */
+const line=()=>GE.half+GE.r;
+const noteU=(n,p)=>GE.half+(n.t-p)*GE.ppc;
+/* the note that a pluck of string i takes: the one nearest the finger (u) or, without a finger there, the one that came first */
 function due(i,ts,u){const g=game;if(!g||g.demo||g.state!=='run')return null;
-  const p=posAt(ts)-g.off*g.cps,a=u!=null&&u<=line()?u:GE.uy;let b=null;
+  const p=posAt(ts);let b=null;
   for(let j=g.k;j<g.notes.length;j++){const n=g.notes[j],q=noteU(n,p);if(q>line())break;
-    if(n.i===i&&!n.done&&q>=GE.u0){const d=Math.abs(q-a);if(!b||d<b.d)b={n,d,y:Math.abs(q-GE.uy),e:(p-n.t)/g.cps}}}
+    if(n.i!==i||n.done||q<GE.u0)continue;
+    const d=u!=null&&u<=line()?Math.abs(q-u):b?1e9:0;if(!b||d<b.d)b={n,d,j}}
   return b}
 /* the note right under the finger; ok says whether it has come far enough to count */
 function under(u,v,ts){const g=game,p=posAt(ts),h=GE.hor;let b=null;
   for(let j=g.k;j<g.notes.length;j++){const n=g.notes[j],q=noteU(n,p);if(q>GE.L+GE.r)break;if(n.done||q<GE.u0)continue;
     const w=Math.max(GE.r,n.hw||0)+8,k=GE.r+14,du=Math.abs(u-q)/(h?w:k),dv=Math.abs(v-GE.vs[n.i])/(h?k:w);
-    if(du<=1&&dv<=1&&(!b||du+dv<b.d))b={n,d:du+dv,y:0,e:0,ok:q<=line()}}
+    if(du<=1&&dv<=1&&(!b||du+dv<b.d))b={n,d:du+dv,ok:q<=line()}}
   return b}
-function score(b){const g=game,now=performance.now();b.n.done=1;g.pts++;
-  /* with a microphone: learn how late the sound comes */
-  if(stream&&Math.abs(b.e)<.3)g.off=Math.max(0,Math.min(.34,g.off+.15*b.e));
-  g.fx.push({u:noteU(b.n,posAt(now)),v:GE.vs[b.n.i],t:now});gHud();$('#gTip').classList.add('off');
+function score(b){const g=game,now=performance.now(),u=noteU(b.n,posAt(now));b.n.done=1;g.pts++;
+  g.fx.push({u,v:GE.vs[b.n.i],t:now});gHud();$('#gTip').classList.add('off');
   if(!reduce&&$('#gPts').animate)$('#gPts').animate([{transform:'scale(1.28)'},{transform:'scale(1)'}],220)}
 /* a string is plucked; a damped string only ticks and wins nothing. b: the note to win, looked up if left out */
 function gPluck(i,kind,ts,vel,b,u){$('#gTip').classList.add('off');
   if(!isDamped(i)){if(b===undefined)b=due(i,ts,u);if(b&&!b.n.done)score(b)}
   pluck(i,kind,vel)}
 
-/* hands on the stage, as on the lyre itself. The half nearest the yoke is for the fingers: press a note to play it,
+/* hands on the stage, as on the lyre itself. The lit half is for the fingers: press a note to play it,
    hold a string to damp it, tap it to pluck it. The other half is for the plectrum: stroke across the strings, or tap one. */
 const near=v=>{let b=0;GE.vs.forEach((q,i)=>{if(Math.abs(q-v)<Math.abs(GE.vs[b]-v))b=i});return b};
 const uv=(x,y)=>GE.hor?[x,y]:[y,x];
@@ -874,62 +872,46 @@ function gUp(e,p){const now=performance.now(),quick=e.type==='pointerup'&&now-p.
   if(!on||!quick)return;
   if(p.zone==='F')gPluck(p.s,'f',e.timeStamp,.85,undefined,p.u);
   else if(p.zone==='P'&&!p.tap)gPluck(near(p.v0),'p',e.timeStamp,.7)}
-/* One stroke across many strings wins one note, the one nearest the yoke among those that sounded: the melody has one note at a time,
+/* One stroke across many strings wins one note, the first to have come among those that sounded: the melody has one note at a time,
    and the notes still on their way must be left for their own moment. */
 function strum(p,i,ts,vel,now,dir,delay){
   if(p.st&&(p.st.dir!==dir||now-p.st.t>140))endStroke(p);
   const st=p.st||(p.st={dir,best:null,won:false});st.t=now;
   if(!isDamped(i)&&!st.won){const b=due(i,ts);
-    if(b){let first=true;const q=posAt(ts)-game.off*game.cps;
-      for(let j=game.k;j<game.notes.length;j++){const n=game.notes[j],u=noteU(n,q);if(u>line())break;if(!n.done&&u>=GE.u0&&Math.abs(u-GE.uy)<b.y-1){first=false;break}}
-      if(first){score(b);st.won=true;st.best=null}else if(!st.best||b.y<st.best.y)st.best=b}}
+    if(b){const q=posAt(ts);let j=game.k;while(j<b.j&&(game.notes[j].done||noteU(game.notes[j],q)<GE.u0))j++;
+      if(j===b.j){score(b);st.won=true;st.best=null}else if(!st.best||b.j<st.best.j)st.best=b}}
   $('#gTip').classList.add('off');pluck(i,'p',vel,delay)}
 function endStroke(p){const st=p.st;p.st=null;if(st&&st.best&&!st.won&&!st.best.n.done&&game&&game.state==='run')score(st.best)}
 
-function step(now){const g=game,lat=g.demo?outLat():0,p=g.pos-g.off*g.cps;
+function step(now){const g=game,lat=g.demo?outLat():0;
   for(let j=g.k;j<g.notes.length;j++){const n=g.notes[j],s=(n.t-g.pos)/g.cps;if(s>.7)break;
     if(g.demo){if(!n.sch&&s<.14+lat){n.sch=true;guide(n,s)}
-      if(!n.done&&s<=0){n.done=1;g.peg[n.i]=now;amp[n.i]=Math.max(amp[n.i],.8);const q=g.notes[j-1];if(q&&q.i!==n.i&&voices[q.i]){stopVoice(q.i,.28);amp[q.i]*=.6}}}
-    else if(!n.done&&noteU(n,p)<GE.u0)n.done=2}
+      if(!n.done&&s<=0){n.done=1;g.fx.push({u:GE.half,v:GE.vs[n.i],t:now});amp[n.i]=Math.max(amp[n.i],.8);const q=g.notes[j-1];if(q&&q.i!==n.i&&voices[q.i]){stopVoice(q.i,.28);amp[q.i]*=.6}}}
+    else if(!n.done&&noteU(n,g.pos)<GE.u0)n.done=2}
   while(g.k<g.notes.length&&g.notes[g.k].done)g.k++;
   ptrs.forEach(q=>{if(q.st&&now-q.st.t>140)endStroke(q);
     /* a finger that stays after playing a note comes to rest on the string and damps it */
     if(q.zone==='N'&&!q.held&&now-q.t0>380){q.held=1;setDamp(q.s,true)}});
   if(!g.tip&&g.k===g.from&&noteU(g.notes[g.from],g.pos)<GE.L*.8){g.tip=1;$('#gTip').classList.add('off')}
   if(stream&&!g.demo)hear(now);
-  if(g.pos>g.end+2.2*g.cps)gDone()}
+  if(g.k>=g.notes.length){if(!g.fin)g.fin=now;if(now-g.fin>1900)gDone()}}
 
 /* the stage in the colours of a red-figure vase */
 const RC=i=>{const r=role(i);return r==='me'?['#ff2418','#fff8ea','#ff9a8c']:r==='hy'?['#f5c451','#1d0f08','#fff0b8']:['#e39a62','#1d0f08','#e39a62']};
 const FONT='"Alegreya Sans",system-ui,sans-serif';
 function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
 function paintStage(){const G=GE,h=G.hor;spr.clear();
-  $('#gTip').style.top=(h?G.F0+(G.F1-G.F0)*.5:Math.max(G.uy+70,CH*.42))+'px';
+  $('#gTip').style.top=(h?G.F0+(G.F1-G.F0)*.5:CH*.62)+'px';
   stg.width=cv.width;stg.height=cv.height;let c=stg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   /* the half that counts is lit, the other lies in the dark */
   const b=h?c.createLinearGradient(0,0,CW,0):c.createLinearGradient(0,0,0,CH);
-  b.addColorStop(0,'#28160c');b.addColorStop(.33,'#38200f');b.addColorStop(.47,'#321c0e');b.addColorStop(.55,'#150b06');b.addColorStop(1,'#090402');c.fillStyle=b;c.fillRect(0,0,CW,CH);
+  b.addColorStop(0,'#2c190d');b.addColorStop(.3,'#432813');b.addColorStop(.49,'#4a2c15');b.addColorStop(.51,'#160b06');b.addColorStop(1,'#090402');c.fillStyle=b;c.fillRect(0,0,CW,CH);
   if(h){c.fillStyle='rgba(12,6,3,.55)';c.fillRect(0,0,CW,HUD)}
   c.textBaseline='alphabetic';c.textAlign='center';
   T.strings.forEach((s,i)=>{const rl=role(i),v=G.vs[i],[nx,ny,tx,ty]=h?[G.fs*.62,v+G.fs*.3,G.fs*1.82,v+G.fs*.33]:[v,HUD+G.fs*.85,v,HUD+G.fs*1.97];
     c.fillStyle=rl==='me'?'#ff6a5c':rl==='hy'?'#f5c451':'#e9d7b4';
     c.font=Math.round(G.fs*.8)+'px '+FONT;c.fillText(String(i+1),nx,ny);
-    c.font=(rl?'700 ':'500 ')+G.fs+'px '+FONT;c.fillText(s.name,tx,ty)});
-  /* the yoke: a clay bar in black outline with an eye for every string. Drawn lying, and turned for horizontal strings */
-  const H=G.yh+40,vs=[...G.vs].sort((a,b)=>a-b),y=H/2,t=G.yh,q=t*.62,W=G.F1+40;
-  yok.width=Math.round((h?H:CW)*dpr);yok.height=Math.round((h?CH:H)*dpr);c=yok.getContext('2d');if(h)c.setTransform(0,dpr,dpr,0,0,0);else c.setTransform(dpr,0,0,dpr,0,0);
-  let x0=vs[0]-G.gap*.72,x1=vs[vs.length-1]+G.gap*.72,k0=true,k1=true;
-  const lo=G.F0+q+4,hi=G.F1-q-4,room=G.eye+q+3;
-  if(x0<lo){x0=lo;if(x0>vs[0]-room){k0=false;x0=h?G.F0+3:-30}}
-  if(x1>hi){x1=hi;if(x1<vs[vs.length-1]+room){k1=false;x1=W}}
-  const dot=(x,k)=>{c.beginPath();c.arc(x,y,k,0,7);c.fill()};
-  const shape=()=>{c.beginPath();c.rect(x0,y-t/2,x1-x0,t);if(k0){c.moveTo(x0+q,y);c.arc(x0,y,q,0,7)}if(k1){c.moveTo(x1+q,y);c.arc(x1,y,q,0,7)}};
-  c.save();c.translate(0,7);c.fillStyle='rgba(0,0,0,.4)';shape();c.fill();c.restore();
-  c.fillStyle='#e39a62';shape();c.fill();
-  c.save();shape();c.clip();c.fillStyle='#c27443';c.fillRect(x0-q,y+t*.2,x1-x0+2*q,t);c.fillStyle='#ffd3a6';c.fillRect(x0-q,y-t/2,x1-x0+2*q,2);c.restore();
-  c.strokeStyle='#140e0b';c.lineWidth=1.4;c.beginPath();c.moveTo(x0,y-t/2+5.5);c.lineTo(x1,y-t/2+5.5);c.moveTo(x0,y+t/2-4.5);c.lineTo(x1,y+t/2-4.5);c.stroke();
-  [[x0,k0],[x1,k1]].forEach(([x,k])=>{if(!k)return;c.fillStyle='#e39a62';dot(x,q-1);c.beginPath();c.arc(x,y,q*.62,0,7);c.stroke();c.fillStyle='#140e0b';dot(x,q*.2)});
-  G.vs.forEach((x,i)=>{c.fillStyle='#140e0b';dot(x,G.eye+2.5);c.strokeStyle=role(i)?RC(i)[0]:'#eedcb2';c.lineWidth=2.2;c.beginPath();c.arc(x,y,G.eye,0,7);c.stroke()})}
+    c.font=(rl?'700 ':'500 ')+G.fs+'px '+FONT;c.fillText(s.name,tx,ty)});}
 /* dim: the darker face of a note that cannot be played yet */
 const DIM={me:['#8c2018','#ffe3dc'],hy:['#86692a','#fff3cf'],'':['#80543a','#ffe9d4']};
 function sprite(i,w,dim){const key=(role(i)||'-')+'|'+(dim?1:0)+'|'+w;let s=spr.get(key);if(s)return s;
@@ -946,13 +928,11 @@ function sprite(i,w,dim){const key=(role(i)||'-')+'|'+(dim?1:0)+'|'+w;let s=spr.
 function stage(now,dt){const g=game,G=GE,c=g2,n=n_(),r=G.r,h=G.hor,XY=(u,v)=>h?[u,v]:[v,u];
   if(g.state==='run'){const d=(now-g.last)/1000;if(d>1)gPause();else if(d>0){g.pos+=d*g.cps;g.last=now;step(now)}}
   c.setTransform(1,0,0,1,0,0);c.drawImage(stg,0,0);c.setTransform(dpr,0,0,dpr,0,0);
-  const U=t=>G.uy+(t-g.pos)*G.ppc,v0=Math.min(G.vs[0],G.vs[n-1])-G.gap*.45,v1=Math.max(G.vs[0],G.vs[n-1])+G.gap*.45;
+  const U=t=>G.half+(t-g.pos)*G.ppc,v0=Math.min(G.vs[0],G.vs[n-1])-G.gap*.45,v1=Math.max(G.vs[0],G.vs[n-1])+G.gap*.45;
   /* a thin line before each line of the text */
   c.strokeStyle='rgba(243,231,209,.17)';c.lineWidth=1;
   for(const t of g.lines){const u=U(t-.5);if(t>0&&u>G.u0+8&&u<G.L){const[a,b]=XY(u,v0),[d,e]=XY(u,v1);c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}}
   for(let i=0;i<n;i++)stringLine(c,G,i,dt,G.u0,G.L+30);
-  const o=G.uy-(G.yh+40)/2;c.setTransform(1,0,0,1,0,0);c.drawImage(yok,h?Math.round(o*dpr):0,h?0:Math.round(o*dpr));c.setTransform(dpr,0,0,dpr,0,0);
-  for(let i=0;i<n;i++){const a=1-(now-g.peg[i])/260;if(a>0&&a<=1){const[x,y]=XY(G.uy,G.vs[i]);c.globalAlpha=a*.75;c.fillStyle=RC(i)[0];c.beginPath();c.arc(x,y,G.eye,0,7);c.fill();c.globalAlpha=1}}
   c.fillStyle='rgba(243,231,209,.5)';
   for(const q of g.gaps){const u=U(q.t+q.d/2-.5);if(u>G.u0+8&&u<G.L+20)for(let k=-2;k<=2;k++){const[x,y]=XY(u,(v0+v1)/2+k*22);c.beginPath();c.arc(x,y,3,0,7);c.fill()}}
   let last=g.notes.length;
@@ -960,7 +940,7 @@ function stage(now,dt){const g=game,G=GE,c=g2,n=n_(),r=G.r,h=G.hor,XY=(u,v)=>h?[
   for(let j=last-1;j>=g.k;j--){const m=g.notes[j];if(m.done)continue;
     const u=U(m.t),u2=U(m.t+m.d)-r*1.25,v=G.vs[m.i];if(u<G.u0)continue;
     /* darker until it can be played, and gone where the strings begin */
-    const lit=Math.max(0,Math.min(1,1-(u-line())/22)),al=Math.min(1,(u-G.u0)/30);c.globalAlpha=al;
+    const lit=Math.max(0,Math.min(1,1-(u-line())/7)),al=Math.min(1,(u-G.u0)/30);c.globalAlpha=al;
     if(u2>u+r){c.globalAlpha=al*(.38+.24*lit);c.strokeStyle=RC(m.i)[2];c.lineWidth=Math.max(7,r*.5);c.lineCap='round';seg(c,h,v,u,u2);c.globalAlpha=al}
     const w=S.glb==='t'?T.strings[m.i].name:S.glb==='n'||!g.words?String(m.i+1):m.w,s=sprite(m.i,w,lit<1),[x,y]=XY(u,v),X=h?x-s.W/2:Math.max(2,Math.min(CW-s.W-2,x-s.W/2));m.hw=s.hw;
     c.drawImage(s.e,X,y-s.H/2,s.W,s.H);
@@ -970,7 +950,7 @@ function stage(now,dt){const g=game,G=GE,c=g2,n=n_(),r=G.r,h=G.hor,XY=(u,v)=>h?[
   ptrs.forEach(p=>{if(!p.g)return;
     if(p.zone==='F'||p.held){const[x,y]=XY(Math.min(p.u,G.half-10),G.vs[p.s]);c.fillStyle='rgba(243,231,209,.2)';c.strokeStyle='rgba(243,231,209,.75)';c.lineWidth=2;c.beginPath();c.arc(x,y,Math.min(24,G.gap*.42),0,7);c.fill();c.stroke()}
     else if(p.zone==='P'){const[x,y]=XY(p.u,p.v);c.fillStyle='rgba(243,231,209,.85)';c.beginPath();c.moveTo(x,y-13);c.lineTo(x+10,y+7);c.lineTo(x-10,y+7);c.closePath();c.fill()}});
-  for(let i=0;i<n;i++)if(keyDamp[i]){const[x,y]=XY((G.u0+G.uy)/2,G.vs[i]);c.fillStyle='rgba(243,231,209,.6)';c.beginPath();c.arc(x,y,Math.min(9,G.gap*.2),0,7);c.fill()}
+  for(let i=0;i<n;i++)if(keyDamp[i]){const[x,y]=XY((G.u0+G.half)/2,G.vs[i]);c.fillStyle='rgba(243,231,209,.6)';c.beginPath();c.arc(x,y,Math.min(9,G.gap*.2),0,7);c.fill()}
   /* a won point: short rays where the note was */
   g.fx=g.fx.filter(f=>now-f.t<380);
   for(const f of g.fx){const a=Math.max(0,Math.min(1,(now-f.t)/380)),[x,y]=XY(f.u,f.v),q=reduce?0:a;c.globalAlpha=1-a;
@@ -1319,7 +1299,7 @@ async function mic(){
 }
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume().then(()=>{if(stream&&ac.state==='running')msg('')}).catch(()=>{})},true);
 function micUI(){const on=!!stream;press($('#gMic'),on);$('#gMic').textContent=on?'Microphone on':'Play on a real lyre';
-  $('#gHint').textContent=on?'Tune your lyre first: the tuner on this page follows the piece. Then press Start and pluck each note as it reaches the yoke.':$('#msg').textContent}
+  $('#gHint').textContent=on?'Tune your lyre first: the tuner on this page follows the piece. Then press Start and pluck each note once it is lit.':$('#msg').textContent}
 function yin(b,sr){const N=b.length>>1,minT=Math.floor(sr/1300),maxT=Math.min(N-1,Math.floor(sr/50)),d=new Float32Array(maxT+2);
   for(let t=1;t<=maxT+1;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
   let run=0;d[0]=1;for(let t=1;t<=maxT+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
